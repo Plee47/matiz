@@ -233,4 +233,3 @@ def iniciar(_catalogo: str) -> None:
     estudio = Estudio()
     ao_vivo, folha = estudio.ao_vivo, estudio.folha
     sem_folha, capturar = estudio.sem_folha, estudio.capturar
-    el("recado").textContent = ""

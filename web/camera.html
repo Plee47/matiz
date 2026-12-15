@@ -26,15 +26,16 @@
       <div class="coluna-camera">
         <h1>As cores da sua casa</h1>
         <div class="cartao visor" id="visor">
-          <video id="video" playsinline muted hidden></video>
+          <video id="video" playsinline muted autoplay hidden></video>
           <img id="foto" alt="" hidden />
           <canvas id="marcas" aria-hidden="true"></canvas>
           <div class="mira" id="mira" aria-hidden="true" hidden></div>
-          <div class="ao-vivo" id="ao-vivo" hidden></div>
+          <div class="ao-vivo" id="ao-vivo" hidden>Preparando as cores…</div>
           <div class="entrada" id="entrada">
             <p>Aponte para um objeto e toque nele para pegar as cores. A imagem não sai do seu aparelho.</p>
             <button type="button" id="abrir">Abrir câmera</button>
             <label class="botao-arquivo">Usar uma foto<input type="file" id="arquivo" accept="image/*" /></label>
+            <label class="botao-arquivo" id="reserva" hidden>Abrir o aplicativo da câmera<input type="file" id="arquivo-3" accept="image/*" capture="environment" /></label>
           </div>
         </div>
 
@@ -89,7 +90,6 @@
       </div>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js" defer></script>
     <script src="iniciar.js" defer></script>
     <script type="module" src="visao.js"></script>
   </body>
