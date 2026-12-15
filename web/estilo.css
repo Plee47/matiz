@@ -53,7 +53,11 @@ figure { margin: 0; min-width: 0; }
 .botoes { display: flex; gap: 12px; margin-top: 12px; }
 button { font: 600 1.05rem var(--texto); color: var(--tinta); background: var(--cartao); border: 2px solid var(--tinta); border-radius: 12px; padding: 12px 18px; min-height: 48px; cursor: pointer; transition: transform 140ms var(--saida), background-color 140ms; }
 .botoes button { flex: 1; }
-button:active { transform: scale(0.97); }
+.botao { display: inline-block; font: 600 1.1rem var(--texto); color: #fff; background: var(--tinta); border-radius: 12px; padding: 16px 26px; text-decoration: none; white-space: nowrap; transition: transform 140ms var(--saida); }
+.chamada { display: flex; align-items: center; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; }
+.chamada > div { flex: 1 1 420px; }
+.chamada .intro { margin-bottom: 0; }
+.botao:active, button:active { transform: scale(0.97); }
 button:disabled { opacity: 0.45; cursor: default; }
 @media (hover: hover) and (pointer: fine) {
   button:not(:disabled):hover { background: #e4e4e4; }
@@ -136,5 +140,5 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  button { transition: none; }
+  button, .botao { transition: none; }
 }

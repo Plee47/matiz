@@ -1,5 +1,5 @@
-// Carrega o Python no navegador (Pyodide), entrega a ele o pacote matiz e o catálogo e passa o
-// controle para web/interface.py.
+// Carrega o Python no navegador (Pyodide), entrega a ele o pacote matiz e passa o controle para o
+// módulo que a página indica em data-python.
 
 const PASTA = "/home/pyodide/matiz-web";
 
@@ -17,17 +17,15 @@ async function iniciar() {
     pyodide.FS.mkdirTree(destino.slice(0, destino.lastIndexOf("/")));
     pyodide.FS.writeFile(destino, textos[i]);
   });
-  await pyodide.runPythonAsync(`
-import sys
-sys.path.insert(0, "${PASTA}")
-import interface
-interface.iniciar("${PASTA}/catalogo.csv")
-`);
+  pyodide.runPython(`import sys; sys.path.insert(0, "${PASTA}")`);
+  const modulo = pyodide.pyimport(document.body.dataset.python);
+  modulo.iniciar(`${PASTA}/catalogo.csv`);
+  return modulo;
 }
 
-iniciar().catch((erro) => {
+window.pythonPronto = iniciar();
+window.pythonPronto.catch((erro) => {
   console.error(erro);
-  const aviso = "Não consegui carregar o Python. Recarregue a página para tentar de novo.";
-  document.getElementById("jogo-texto").textContent = aviso;
-  document.getElementById("parecer").textContent = aviso;
+  for (const aviso of document.querySelectorAll("[data-aviso]"))
+    aviso.textContent = "Não consegui carregar o Python. Recarregue a página para tentar de novo.";
 });

@@ -18,6 +18,7 @@ from matiz.relatorio import analisar, curvas
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "_site"
 CATALOGO = RAIZ / "dados" / "catalogo.csv"
+AVALIACAO = RAIZ / "dados" / "avaliacao_paleta.json"
 
 
 def inteiro(valor: int) -> str:
@@ -55,6 +56,23 @@ def textos(cores: list[Cor], r: dict, formula_76: dict) -> dict[str, str]:
     }
 
 
+def textos_da_camera(avaliacao: dict) -> dict[str, str]:
+    quente = avaliacao["luzes"]["lampada_quente"]
+    return {
+        "cenas": inteiro(avaliacao["cenas"]),
+        "quente_sem": f"{quente['sem_folha']:.1f}".replace(".", ","),
+        "quente_com": f"{quente['com_folha']:.1f}".replace(".", ","),
+        "quantidade": f"{avaliacao['metodos']['paleta']['quantidade_certa']:.0%}",
+    }
+
+
+def preencher(pagina: Path, valores: dict[str, str]) -> None:
+    """Uma chave sem valor quebra a montagem em vez de aparecer na página."""
+    texto = pagina.read_text(encoding="utf-8")
+    texto = re.sub(r"\{\{(\w+)\}\}", lambda m: valores[m[1]], texto)
+    pagina.write_text(texto, encoding="utf-8", newline="\n")
+
+
 def montar(saida: Path = SAIDA) -> list[str]:
     cores = ler(CATALOGO)
     resultado, dados = analisar(cores), curvas(cores)
@@ -62,11 +80,9 @@ def montar(saida: Path = SAIDA) -> list[str]:
         shutil.rmtree(saida)
     shutil.copytree(RAIZ / "web", saida, ignore=shutil.ignore_patterns("__pycache__"))
 
-    valores = textos(cores, resultado, dados["formula_76"])
-    pagina = (saida / "index.html").read_text(encoding="utf-8")
-    # Uma chave sem valor quebra a montagem em vez de aparecer na página.
-    pagina = re.sub(r"\{\{(\w+)\}\}", lambda m: valores[m[1]], pagina)
-    (saida / "index.html").write_text(pagina, encoding="utf-8", newline="\n")
+    preencher(saida / "index.html", textos(cores, resultado, dados["formula_76"]))
+    avaliacao = json.loads(AVALIACAO.read_text(encoding="utf-8"))
+    preencher(saida / "camera.html", textos_da_camera(avaliacao))
     (saida / "dados.json").write_text(
         json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
@@ -76,7 +92,7 @@ def montar(saida: Path = SAIDA) -> list[str]:
     for relativo in arquivos:
         shutil.copyfile(RAIZ / relativo, saida / relativo)
     shutil.copyfile(CATALOGO, saida / "catalogo.csv")
-    arquivos += ["catalogo.csv", "interface.py"]
+    arquivos += ["catalogo.csv", *sorted(p.name for p in (RAIZ / "web").glob("*.py"))]
     (saida / "arquivos.json").write_text(json.dumps(arquivos, indent=1), encoding="utf-8")
     return arquivos
 

@@ -29,9 +29,9 @@ def nomear(rgb) -> str:
     terroso = 45 <= matiz < 110
     if luz < 12 or (luz < 20 and croma < 10):
         return "preto"
+    if luz > 93 and croma < 11:
+        return "branco"
     if croma < 7 or (terroso and croma < 13 and luz < 70):
-        if luz > 92:
-            return "branco"
         return "cinza" + _tom(luz)
     if terroso and luz >= 68 and croma < 32:
         return "bege"

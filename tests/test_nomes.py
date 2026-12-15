@@ -5,6 +5,7 @@ from matiz.nomes import nomear
 
 CONHECIDAS = {
     "#ffffff": "branco",
+    "#fffeea": "branco",
     "#000000": "preto",
     "#808080": "cinza",
     "#d3d3d3": "cinza claro",
