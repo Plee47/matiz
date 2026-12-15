@@ -16,8 +16,8 @@ do celular, também tira as cores dos objetos e guarda tudo por cômodo.
   usar a existente, avaliar ou cadastrar.
 - **Medir a redundância de um catálogo.** Quantas cores têm uma irmã, quantas sobram e qual fica no
   lugar de cada uma.
-- **Apontar a câmera.** Toque num ponto ou num objeto. O objeto é reconhecido, recortado e vira uma
-  paleta, guardada no cômodo ou na sessão que você escolher.
+- **Apontar a câmera.** Toque ao vivo ou tire uma foto antes, num ponto ou num objeto. O objeto é
+  reconhecido, recortado e vira uma paleta, guardada no cômodo ou na sessão que você escolher.
 
 ![Página da câmera, com uma xícara reconhecida](docs/camera.png)
 
