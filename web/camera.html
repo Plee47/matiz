@@ -40,13 +40,14 @@
         </div>
 
         <div class="comandos" id="comandos" hidden>
+          <button type="button" class="forte" id="disparar">Tirar foto</button>
           <div class="modos" role="group" aria-label="O que o toque pega">
-            <button type="button" id="modo-ponto" aria-pressed="true">Ponto</button>
-            <button type="button" id="modo-objeto" aria-pressed="false">Objeto</button>
+            <button type="button" id="modo-ponto" aria-pressed="true">Um ponto</button>
+            <button type="button" id="modo-objeto" aria-pressed="false">Reconhecer objetos</button>
           </div>
           <button type="button" id="folha" aria-pressed="false">Folha branca</button>
           <button type="button" id="virar" hidden>Virar câmera</button>
-          <label class="botao-arquivo">Outra foto<input type="file" id="arquivo-2" accept="image/*" /></label>
+          <label class="botao-arquivo">Escolher foto<input type="file" id="arquivo-2" accept="image/*" /></label>
         </div>
         <p class="recado" id="recado" role="status" data-aviso>Preparando a medição. Só demora na primeira vez.</p>
 
