@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Mede a diferença entre cores do jeito que o olho percebe, com a fórmula da ISO/CIE 11664-6, e encontra as repetidas num catálogo." />
+    <meta name="theme-color" content="#efefef" />
+    <title>Matiz · quantas cores do catálogo são a mesma?</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <canvas id="faixa" aria-hidden="true"></canvas>
+    <header class="topo">
+      <a class="marca" href="#inicio">
+        <svg viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#f2a600" /><circle cx="26" cy="14" r="12" fill="#f47230" fill-opacity=".85" /></svg>
+        Matiz
+      </a>
+      <nav aria-label="Seções">
+        <a href="#conferir">Conferir uma cor</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#medicao">Medição</a>
+        <a href="https://github.com/Plee47/matiz">Código</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="abertura" id="inicio">
+        <div>
+          <h1>Estas duas cores são a mesma?</h1>
+          <p class="lide">
+            Um catálogo que ganha uma cor a cada pedido acaba cheio de cores que ninguém distingue.
+            O Matiz mede a diferença entre elas com a fórmula da ISO/CIE 11664-6 e mostra quais são,
+            na prática, repetidas.
+          </p>
+          <p>Antes dos números, teste o seu olho: são 12 pares.</p>
+        </div>
+        <div class="cartao jogo" id="jogo" aria-live="polite">
+          <div class="par" id="par"><i></i><i></i></div>
+          <div class="jogo-rodape" id="jogo-rodape">
+            <p id="jogo-texto">Preparando os pares. Só demora na primeira vez.</p>
+            <div class="botoes">
+              <button type="button" id="iguais" disabled>Iguais</button>
+              <button type="button" id="diferentes" disabled>Diferentes</button>
+            </div>
+          </div>
+          <div class="jogo-fim" id="jogo-fim" hidden></div>
+        </div>
+      </section>
+
+      <section id="conferir">
+        <h2>Confira antes de cadastrar</h2>
+        <p class="intro">
+          Escolha uma cor. Ela é comparada com as {{medidas}} do catálogo de exemplo, e a decisão sai
+          da distância até a mais parecida: até 1, use a que já existe; de 1 a 2, alguém avalia; acima
+          de 2, a cor é nova.
+        </p>
+        <div class="cartao triagem">
+          <div class="escolha">
+            <label for="cor">Cor nova</label>
+            <input type="color" id="cor" value="#3366aa" disabled />
+            <label for="hex">Código da cor</label>
+            <input type="text" id="hex" value="#3366aa" maxlength="7" spellcheck="false" autocomplete="off" disabled />
+          </div>
+          <div class="parecer" id="parecer" aria-live="polite"><p>Carregando o catálogo.</p></div>
+        </div>
+      </section>
+
+      <section id="catalogo">
+        <h2>Um catálogo com {{total}} cores</h2>
+        <p class="intro">
+          Ele é simulado: variações e erros foram plantados de propósito, para conferir se a análise os
+          encontra. Mova o limite e veja quantas cores sobram.
+        </p>
+        <div class="cartao mapa">
+          <div class="controle">
+            <label for="limite">Limite de diferença (ΔE): <output id="limite-valor">2</output></label>
+            <input type="range" id="limite" min="0" max="18" step="1" value="6" />
+            <div class="numeros">
+              <p><b id="n-irma">{{com_irma_pct}}</b> têm ao menos uma irmã, outra cor abaixo do limite</p>
+              <p><b id="n-sobram">{{sobram_pct}}</b> sobram: podem sair, porque a que fica está abaixo do limite</p>
+            </div>
+            <p class="nota">
+              São contas diferentes. Num par de irmãs, as duas têm irmã, mas só uma sobra. Quem usa a
+              primeira como economia promete mais do que pode entregar.
+            </p>
+          </div>
+          <figure>
+            <div class="tela"><canvas id="pontos" role="img" aria-label="Mapa das cores do catálogo por matiz. As que sobram aparecem como anéis vazios."></canvas><div class="dica" id="dica-mapa" hidden></div></div>
+            <figcaption><span class="chave cheia"></span> fica <span class="chave vazia"></span> sobra. O mapa é visto de cima: dois pontos juntos ainda podem ser um claro e um escuro.</figcaption>
+          </figure>
+        </div>
+
+        <div class="dupla">
+          <figure class="cartao">
+            <h3>Quanto o limite muda a resposta</h3>
+            <p class="sub">Cores do catálogo, por limite de ΔE</p>
+            <div class="grafico" id="g-limite"></div>
+            <details><summary>Ver em tabela</summary><div class="rola" id="t-limite"></div></details>
+          </figure>
+          <figure class="cartao">
+            <h3>Se cada pedido fosse conferido</h3>
+            <p class="sub">Tamanho do catálogo a cada cor pedida, com limite 2</p>
+            <div class="grafico" id="g-acumulo"></div>
+            <details><summary>Ver em tabela</summary><div class="rola" id="t-acumulo"></div></details>
+          </figure>
+        </div>
+
+        <p class="intro fecho">
+          Com limite 2, as {{sobram}} cores que sobram guardam <b>{{estoque}} do estoque</b> e fazem
+          <b>{{vendas}} das vendas</b> simuladas. Em cada grupo de parecidas fica a que mais vende.
+        </p>
+      </section>
+
+      <section id="cadastro">
+        <h2>Primeiro, o cadastro</h2>
+        <p class="intro">
+          Uma cor com RGB errado estraga a conta. Por isso {{fora}} cores saíram antes da medição:
+          {{pendentes}} estavam com o RGB zerado, o preto que aparece quando ninguém preencheu o campo, e
+          {{n_trocadas}} tinham um nome que não combina com a cor, como estas:
+        </p>
+        <ul class="trocadas">{{trocadas}}</ul>
+        <p class="nota">Foram plantadas {{plantadas}} trocas e encontradas {{achadas}}, sem alarme falso.</p>
+      </section>
+
+      <section id="medicao">
+        <h2>Como a medição é feita</h2>
+        <ol class="passos">
+          <li><h3>Do RGB para o CIELAB</h3><p>No RGB, a mesma distância pode ser invisível num verde e gritante num cinza. O CIELAB (ISO/CIE 11664-4) aproxima a distância do que o olho percebe.</p></li>
+          <li><h3>A diferença, com o CIEDE2000</h3><p>A fórmula da ISO/CIE 11664-6 corrige o que o CIELAB ainda erra nos cinzas, nas cores vivas e nos azuis. O código bate com os 34 pares de teste publicados por Sharma, Wu e Dalal.</p></li>
+          <li><h3>Uma representante por grupo</h3><p>Juntar vizinha de vizinha não serve: aqui formaria um grupo de {{cadeia}} cores com diferença de até {{cadeia_max}} entre elas. Em vez disso, toda cor retirada fica abaixo do limite em relação à que a substitui.</p></li>
+        </ol>
+        <div class="dupla textos">
+          <div>
+            <h3>A fórmula complicada vale a pena?</h3>
+            <p>A versão de 1976 é só uma distância em linha reta. Com o mesmo limite 2, ela encontra {{f76_achados}} dos {{f76_pares}} pares que o CIEDE2000 considera iguais e aponta outros {{f76_a_mais}} que ele separa. Trocar de fórmula obriga a rever o limite.</p>
+          </div>
+          <div>
+            <h3>O que esta medição não diz</h3>
+            <p>A norma define a conta, não o limite. O 2 usado aqui é uma convenção e deve ser ajustado a cada processo. E o RGB de um cadastro é uma aproximação: para decidir sobre um material de verdade, a cor precisa ser lida com um espectrofotômetro, na luz em que será vista.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Dados simulados. Nomes, códigos e quantidades foram sorteados e não representam nenhuma empresa.</p>
+      <p><a href="https://github.com/Plee47/matiz">Código no GitHub</a></p>
+    </footer>
+
+    <script src="graficos.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js" defer></script>
+    <script src="iniciar.js" defer></script>
+  </body>
+</html>
