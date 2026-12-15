@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Aponte a câmera, toque num objeto e guarde as cores dele por cômodo. Tudo roda no seu aparelho." />
+    <meta name="theme-color" content="#efefef" />
+    <title>Câmera · Matiz</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="estilo.css" />
+    <link rel="stylesheet" href="camera.css" />
+  </head>
+  <body data-python="camera_ui">
+    <header class="topo">
+      <a class="marca" href="./">
+        <svg viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#f2a600" /><circle cx="26" cy="14" r="12" fill="#f47230" fill-opacity=".85" /></svg>
+        Matiz
+      </a>
+      <nav aria-label="Páginas"><a href="./">Início</a><a href="https://github.com/Plee47/matiz">Código</a></nav>
+    </header>
+
+    <main class="estudio">
+      <div class="coluna-camera">
+        <h1>As cores da sua casa</h1>
+        <div class="cartao visor" id="visor">
+          <video id="video" playsinline muted hidden></video>
+          <img id="foto" alt="" hidden />
+          <canvas id="marcas" aria-hidden="true"></canvas>
+          <div class="mira" id="mira" aria-hidden="true" hidden></div>
+          <div class="ao-vivo" id="ao-vivo" hidden></div>
+          <div class="entrada" id="entrada">
+            <p>Aponte para um objeto e toque nele para pegar as cores. A imagem não sai do seu aparelho.</p>
+            <button type="button" id="abrir">Abrir câmera</button>
+            <label class="botao-arquivo">Usar uma foto<input type="file" id="arquivo" accept="image/*" /></label>
+          </div>
+        </div>
+
+        <div class="comandos" id="comandos" hidden>
+          <div class="modos" role="group" aria-label="O que o toque pega">
+            <button type="button" id="modo-ponto" aria-pressed="true">Ponto</button>
+            <button type="button" id="modo-objeto" aria-pressed="false">Objeto</button>
+          </div>
+          <button type="button" id="folha" aria-pressed="false">Folha branca</button>
+          <button type="button" id="virar" hidden>Virar câmera</button>
+          <label class="botao-arquivo">Outra foto<input type="file" id="arquivo-2" accept="image/*" /></label>
+        </div>
+        <p class="recado" id="recado" role="status" data-aviso>Preparando a medição. Só demora na primeira vez.</p>
+
+        <form class="cartao captura" id="captura" hidden>
+          <div class="captura-topo">
+            <img id="miniatura" alt="O que foi capturado" />
+            <div><h2 id="captura-titulo"></h2><p class="nota" id="captura-igual"></p></div>
+          </div>
+          <div class="tons" id="captura-tons"></div>
+          <label for="nome">Nome do objeto</label>
+          <input type="text" id="nome" maxlength="40" autocomplete="off" />
+          <label for="ambiente">Onde guardar</label>
+          <div class="lugares" id="lugares"></div>
+          <input type="text" id="ambiente" maxlength="30" autocomplete="off" placeholder="Ou escreva outro cômodo ou sessão" />
+          <div class="botoes">
+            <button type="button" id="descartar">Descartar</button>
+            <button type="submit" class="forte">Guardar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="coluna-base">
+        <div class="base-topo">
+          <h2>Cores guardadas</h2>
+          <button type="button" id="baixar" hidden>Baixar CSV</button>
+        </div>
+        <div id="base"></div>
+        <details class="cartao sobre">
+          <summary>Quanto dá para confiar nestas cores?</summary>
+          <p>
+            A câmera não é um instrumento de medição: ela ajusta luz e tom sozinha. Testei o método em
+            {{cenas}} cenas simuladas por tipo de luz, com sombra, ruído e resposta conhecida. Sob
+            lâmpada quente, o erro típico foi de {{quente_sem}}; depois de apontar para uma folha branca,
+            caiu para {{quente_com}}. A quantidade de cores do objeto saiu certa em {{quantidade}} das cenas.
+          </p>
+          <p>
+            Por isso duas cores só aparecem como parecidas aqui quando a diferença fica abaixo de 5, e não
+            de 2. Antes de comprar tinta, confira com uma amostra na mão.
+          </p>
+        </details>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js" defer></script>
+    <script src="iniciar.js" defer></script>
+    <script type="module" src="visao.js"></script>
+  </body>
+</html>

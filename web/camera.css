@@ -1,0 +1,58 @@
+.estudio { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: 60px; }
+.estudio h1 { font-size: clamp(2rem, 4vw, 2.9rem); margin-bottom: 18px; }
+.estudio h2 { font-size: 1.6rem; }
+
+.visor { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--cinza-medio); touch-action: manipulation; }
+.visor video, .visor > img, .visor canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.visor canvas { cursor: crosshair; }
+.mira { position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--tinta); pointer-events: none; }
+.ao-vivo { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; background: #fff; border: 2px solid var(--tinta); border-radius: 12px; font-weight: 600; pointer-events: none; }
+.ao-vivo i { width: 34px; height: 34px; border-radius: 7px; }
+.entrada { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: #fff; }
+.entrada p { max-width: 34ch; }
+
+.botao-arquivo { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 10px 18px; border: 2px solid var(--tinta); border-radius: 12px; background: var(--cartao); cursor: pointer; }
+.botao-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; font-size: 0; }
+.botao-arquivo:focus-within { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.comandos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.modos { display: flex; }
+.modos button:first-child { border-radius: 12px 0 0 12px; border-right: 0; }
+.modos button:last-child { border-radius: 0 12px 12px 0; }
+button[aria-pressed="true"], button.forte { background: var(--tinta); color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  button[aria-pressed="true"]:not(:disabled):hover, button.forte:not(:disabled):hover { background: #3a3a3a; }
+}
+.recado { margin-top: 12px; min-height: 1.6em; }
+
+.captura { margin-top: 14px; padding: 20px; display: grid; gap: 10px; }
+.captura-topo { display: flex; gap: 16px; align-items: center; }
+.captura-topo img { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: var(--cinza-medio); flex: none; }
+.captura-topo h2 { font-size: 1.4rem; margin-bottom: 4px; }
+.tons { display: flex; gap: 2px; border-radius: 12px; overflow: hidden; }
+.tons i { display: block; height: 54px; }
+.lista-tons { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.9rem; }
+.lista-tons i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+.lugares { display: flex; flex-wrap: wrap; gap: 8px; }
+.lugares button { min-height: 44px; padding: 8px 14px; font-size: 0.95rem; }
+
+.base-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 14px; }
+.vazio { max-width: 44ch; color: var(--tinta-2); }
+.ambiente { margin-bottom: 26px; padding: 20px; }
+.ambiente h3 { font-size: 1.35rem; margin-bottom: 12px; }
+.ambiente > p { margin-top: 10px; }
+.itens { list-style: none; margin: 14px 0 0; padding: 0; }
+.itens > li { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--grade); }
+.itens > li > img { width: 56px; height: 56px; object-fit: contain; border-radius: 10px; background: var(--cinza-medio); }
+.itens .lista-tons { margin-top: 2px; color: var(--tinta-2); }
+.itens button { min-height: 44px; padding: 6px 12px; font-size: 0.9rem; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.sobre { padding: 14px 20px; font-size: 0.95rem; }
+.sobre p { margin: 8px 0; }
+
+@media (max-width: 900px) {
+  .estudio { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+}
+@media (max-width: 560px) {
+  .visor { aspect-ratio: 3 / 4; max-height: 66svh; width: 100%; }
+  .comandos > * { flex: 1 1 auto; justify-content: center; }
+  .modos button { flex: 1; }
+}
