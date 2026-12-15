@@ -36,6 +36,7 @@ let carregando = null;
 let pythonFalhou = false;
 let pendente = null; // o toque feito antes de o Python ficar pronto
 let recortando = false;
+let analisada = false; // a foto parada só precisa ser reconhecida uma vez
 
 const recado = (texto) => ($("recado").textContent = texto);
 
@@ -49,7 +50,15 @@ function orientar() {
   if (!python)
     return recado("Preparando a medição. Na primeira vez pode levar meio minuto, mas você já pode tocar.");
   if (modo === "ponto") return recado("Toque em qualquer ponto para pegar a cor dele.");
+  if (fonte === foto && analisada) return recado(contarAchados());
   recado("Toque num objeto, mesmo que ele não apareça marcado.");
+}
+
+function contarAchados() {
+  const nomes = [...new Set(achados.map((a) => a.nome || "um objeto sem nome"))];
+  if (!nomes.length) return "Não reconheci nenhum objeto, mas você pode tocar nele para recortar.";
+  const lista = new Intl.ListFormat("pt-BR").format(nomes);
+  return `Reconheci: ${lista}. Toque ${achados.length > 1 ? "em um deles" : "nele"} para pegar as cores.`;
 }
 
 // Quadro e coordenadas
@@ -299,6 +308,7 @@ async function mudarModo(novo) {
   $("modo-ponto").setAttribute("aria-pressed", String(novo === "ponto"));
   $("modo-objeto").setAttribute("aria-pressed", String(novo === "objeto"));
   achados = [];
+  analisada = false;
   if (fonte && quadro.width) desenharMarcas();
   orientar();
   if (novo === "ponto" || modelos) return;
@@ -380,14 +390,36 @@ async function abrirFoto(evento) {
   usar(foto);
 }
 
-function usar(nova) {
+// Congela a imagem da câmera, para tocar com calma. O ajuste da folha branca continua valendo.
+async function disparar() {
+  if (fonte !== video) {
+    if (!video.srcObject?.active) return abrirCamera();
+    usar(video, true);
+    return video.play().catch(console.error); // o iPhone pausa o vídeo que ficou escondido
+  }
+  const [w, h] = tamanhoDaFonte();
+  if (!w) return recado("A imagem ainda não chegou. Espere um instante.");
+  const tela = document.createElement("canvas");
+  tela.width = w;
+  tela.height = h;
+  tela.getContext("2d").drawImage(video, 0, 0);
+  URL.revokeObjectURL(foto.src);
+  foto.src = tela.toDataURL("image/jpeg", 0.95);
+  await foto.decode();
+  usar(foto, true);
+}
+
+function usar(nova, mesmaLuz = false) {
   fonte = nova;
+  const aberta = video.srcObject?.active;
+  $("disparar").textContent =
+    nova === video ? "Tirar foto" : aberta ? "Voltar para a câmera" : "Abrir câmera";
   video.hidden = nova !== video;
   foto.hidden = nova !== foto;
   $("entrada").hidden = true;
   $("comandos").hidden = false;
   $("mira").hidden = $("ao-vivo").hidden = false;
-  soltarFolha();
+  if (!mesmaLuz) soltarFolha();
   mudarModo(modo);
 }
 
@@ -415,7 +447,11 @@ function volta() {
   try {
     if (fonte && !recortando && !document.hidden && copiarQuadro()) {
       python?.ao_vivo(disco(quadro.width / 2, quadro.height / 2).pixels);
-      if (modo === "objeto" && modelos?.detector) reconhecer();
+      if (modo === "objeto" && modelos?.detector && !analisada) {
+        reconhecer();
+        analisada = fonte === foto;
+        if (analisada && python) orientar();
+      }
       desenharMarcas();
     }
   } catch (erro) {
@@ -438,6 +474,7 @@ $("arquivo-2").addEventListener("change", abrirFoto);
 $("arquivo-3").addEventListener("change", abrirFoto);
 $("modo-ponto").addEventListener("click", () => mudarModo("ponto"));
 $("modo-objeto").addEventListener("click", () => mudarModo("objeto"));
+$("disparar").addEventListener("click", disparar);
 $("folha").addEventListener("click", ajustarFolha);
 $("virar").addEventListener("click", () => {
   lado = lado === "environment" ? "user" : "environment";

@@ -15,6 +15,7 @@
 .botao-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; font-size: 0; }
 .botao-arquivo:focus-within { outline: 3px solid var(--tinta); outline-offset: 3px; }
 .comandos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.comandos .forte { flex: 1 1 100%; }
 .modos { display: flex; }
 .modos button:first-child { border-radius: 12px 0 0 12px; border-right: 0; }
 .modos button:last-child { border-radius: 0 12px 12px 0; }
@@ -54,5 +55,6 @@ button[aria-pressed="true"], button.forte { background: var(--tinta); color: #ff
 @media (max-width: 560px) {
   .visor { aspect-ratio: 3 / 4; max-height: 66svh; width: 100%; }
   .comandos > * { flex: 1 1 auto; justify-content: center; }
-  .modos button { flex: 1; }
+  .comandos .modos { flex: 1 1 100%; }
+  .modos button { flex: 1 1 auto; padding-inline: 10px; }
 }
