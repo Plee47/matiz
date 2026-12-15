@@ -1,16 +1,20 @@
 // Carrega o Python no navegador (Pyodide), entrega a ele o pacote matiz e passa o controle para o
 // módulo que a página indica em data-python.
 
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.mjs";
 const PASTA = "/home/pyodide/matiz-web";
 
+async function baixarArquivos() {
+  const arquivos = await fetch("arquivos.json").then((r) => r.json());
+  const textos = await Promise.all(arquivos.map((a) => fetch(a).then((r) => r.text())));
+  return [arquivos, textos];
+}
+
+// Tudo é baixado ao mesmo tempo, e a página já responde enquanto isso.
 async function iniciar() {
-  const [pyodide, arquivos] = await Promise.all([
-    loadPyodide(),
-    fetch("arquivos.json").then((r) => r.json()),
-  ]);
-  const [textos] = await Promise.all([
-    Promise.all(arquivos.map((a) => fetch(a).then((r) => r.text()))),
-    pyodide.loadPackage("numpy"),
+  const [pyodide, [arquivos, textos]] = await Promise.all([
+    import(PYODIDE).then(({ loadPyodide }) => loadPyodide({ packages: ["numpy"] })),
+    baixarArquivos(),
   ]);
   arquivos.forEach((caminho, i) => {
     const destino = `${PASTA}/${caminho}`;
