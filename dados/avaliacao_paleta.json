@@ -1,0 +1,38 @@
+{
+ "cenas": 400,
+ "metodos": {
+  "media": {
+   "erro": 18.183551483987806,
+   "quantidade_certa": 0.2325
+  },
+  "quatro_fixos": {
+   "erro": 3.658707013612686,
+   "quantidade_certa": 0.28
+  },
+  "paleta_sem_ajuste_de_sombra": {
+   "erro": 4.851918828464656,
+   "quantidade_certa": 0.715
+  },
+  "paleta": {
+   "erro": 5.2936285842526125,
+   "quantidade_certa": 0.955
+  }
+ },
+ "luzes": {
+  "dia": {
+   "sem_folha": 5.486046254033091,
+   "com_folha": 5.509011839027283,
+   "com_folha_p90": 9.20753853204629
+  },
+  "lampada_quente": {
+   "sem_folha": 9.679034272567723,
+   "com_folha": 5.114316590874241,
+   "com_folha_p90": 8.52354104896295
+  },
+  "lampada_fria": {
+   "sem_folha": 6.331463496189537,
+   "com_folha": 5.653728161580011,
+   "com_folha_p90": 9.168536289806735
+  }
+ }
+}
