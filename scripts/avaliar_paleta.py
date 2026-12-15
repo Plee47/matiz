@@ -105,7 +105,7 @@ def avaliar(cenas: int = 400, semente: int = 2000) -> dict:
 
 if __name__ == "__main__":
     r = avaliar()
-    SAIDA.write_text(json.dumps(r, indent=1), encoding="utf-8")
+    SAIDA.write_text(json.dumps(r, indent=1), encoding="utf-8", newline="\n")
     for nome, m in r["metodos"].items():
         print(f"{nome:30} erro {m['erro']:5.1f}   quantidade certa {m['quantidade_certa']:.0%}")
     for nome, m in r["luzes"].items():
