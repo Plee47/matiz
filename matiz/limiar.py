@@ -1,8 +1,8 @@
 """A menor diferença de cor que uma pessoa enxerga, medida com poucas perguntas.
 
 Em cada rodada aparecem quatro quadros e um deles é diferente. Quem não vê, chuta, e acerta uma em
-quatro: por isso não dá para se enganar dizendo que viu. A próxima pergunta é a que mais deve ensinar,
-dado o que já foi respondido (estimativa bayesiana, na linha do QUEST+ de Watson, 2017).
+quatro: por isso não dá para se enganar dizendo que viu. A próxima pergunta é a que mais deve
+ensinar, dado o que já foi respondido (estimativa bayesiana, na linha do QUEST+ de Watson, 2017).
 
 Não é um exame de vista. A tela não é calibrada, e o resultado vale para esta pessoa, nesta tela e
 nesta luz.

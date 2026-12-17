@@ -1,8 +1,8 @@
 """Vale a pena escolher cada pergunta pela resposta anterior?
 
 Sorteia pessoas simuladas, cada uma com um limiar conhecido, e aplica dois testes: o adaptativo e um
-com diferenças fixas, espalhadas de 0,5 a 8. Os dois usam a mesma estimativa, então o que muda é só a
-escolha das perguntas.
+com diferenças fixas, espalhadas de 0,5 a 8. Os dois usam a mesma estimativa, então o que muda é só
+a escolha das perguntas.
 
     python scripts/avaliar_teste.py
 """
