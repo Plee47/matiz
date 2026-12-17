@@ -127,7 +127,6 @@ class Ponte:
         else:
             self.tons = extrair(rgb)
         principal = self.tons[0].hex
-        perto = self.conferir(principal)["vizinhas"][0]
         parecidas = self.base.parecidas(principal)
         ja = None
         if parecidas:
@@ -136,7 +135,6 @@ class Ponte:
         return {
             "tons": [_tom(t) for t in self.tons],
             "tom": 0 if x is None else self._tom_em(int(x), int(y)),
-            "catalogo": perto,
             "parecida": ja,
         }
 
@@ -146,11 +144,17 @@ class Ponte:
         tons = rgb_para_lab(np.array([hex_para_rgb(t.hex) for t in self.tons]))
         return int(delta_e_2000(cor, tons).argmin())
 
-    def sugestoes(self, qual: int) -> list[dict]:
-        """Cores do catálogo para pôr no lugar de um tom. Se ele for neutro, valem os outros."""
+    def sobre_o_tom(self, qual: int) -> dict:
+        """A cor do catálogo mais próxima de um tom, e outras para pôr no lugar dele.
+
+        Se o tom for neutro, as sugestões partem dos outros.
+        """
         outros = [t for i, t in enumerate(self.tons) if i != qual]
         achadas = sugerir([self.tons[qual], *outros], self.cores, self.lab)
-        return [self._do_catalogo(c) | {"regra": regra} for regra, c in achadas]
+        return {
+            "catalogo": self.conferir(self.tons[qual].hex)["vizinhas"][0],
+            "sugestoes": [self._do_catalogo(c) | {"regra": regra} for regra, c in achadas],
+        }
 
     def pintar(self, qual: int, cor: str | None) -> bytes:
         """A foto em RGBA com um dos tons trocado. Sem cor, devolve a foto como foi medida."""

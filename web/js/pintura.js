@@ -32,7 +32,7 @@ export async function montarPintura() {
   // O vermelho da louça, e não o metal da colher nem o preto da sombra.
   const qual = Math.max(0, tons.findIndex((t) => /vermelho|marrom/.test(t.nome)));
 
-  const sugestoes = await pedir("sugestoes", qual);
+  const { sugestoes } = await pedir("sobre_o_tom", qual);
 
   let vez = 0;
   async function pintar(cor) {

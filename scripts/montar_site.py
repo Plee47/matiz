@@ -144,6 +144,10 @@ def montar(saida: Path = SAIDA) -> list[str]:
     shutil.copyfile(CATALOGO, saida / "catalogo.csv")
     arquivos += ["catalogo.csv", *sorted(p.name for p in (RAIZ / "web").glob("*.py"))]
     (saida / "arquivos.json").write_text(json.dumps(arquivos, indent=1), encoding="utf-8")
+    site = sorted(p.relative_to(saida).as_posix() for p in saida.rglob("*") if p.is_file())
+    (saida / "guardar.json").write_text(
+        json.dumps([p for p in site if p != "sw.js"], indent=1), encoding="utf-8"
+    )
     return arquivos
 
 

@@ -27,7 +27,10 @@ label:focus-within { outline: 3px solid var(--tinta); outline-offset: 3px; }
 .ao-vivo i { width: 32px; height: 32px; border-radius: 50%; }
 .recado { padding: 7px 14px; border-radius: 12px; background: rgb(28 28 28 / 0.78); font-size: 0.98rem; text-align: center; max-width: 40ch; }
 .recado:empty { display: none; }
-.comparar { pointer-events: auto; min-height: 44px; font-size: 0.98rem; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sobre-foto { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sobre-foto button { pointer-events: auto; min-height: 44px; padding: 8px 16px; font-size: 0.98rem; }
+.sobre-foto button[aria-pressed="true"] { background: var(--tinta); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.comparar { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
 .baixo { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 14px; padding: 26px 14px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(28 28 28 / 0), rgb(28 28 28 / 0.8) 45%); }
 .modos { display: flex; padding: 3px; border-radius: 99px; background: rgb(28 28 28 / 0.72); }
@@ -41,14 +44,16 @@ label:focus-within { outline: 3px solid var(--tinta); outline-offset: 3px; }
   .alto button:not([aria-pressed="true"]):hover, .lateral:hover, .modos button:not([aria-pressed="true"]):hover { background: #3d3d3d; }
 }
 
-.entrada { position: absolute; inset: 0; display: grid; align-content: center; gap: 18px; padding: 84px max(24px, 8%) 40px; background: var(--fundo); color: var(--tinta); overflow: auto; }
+.entrada { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(140px, 1fr) auto; background: var(--fundo); color: var(--tinta); overflow: auto; }
+.vitrine { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); min-height: 0; }
+.vitrine img { width: 100%; height: 100%; object-fit: cover; object-position: 46% 50%; }
+.entrada > div:last-child { display: grid; align-content: center; gap: 16px; padding: 26px 24px calc(26px + env(safe-area-inset-bottom)); }
 .entrada ~ * , .alto { z-index: 1; }
 .entrada h1 { max-width: 8em; }
 .entrada p { max-width: 40ch; }
 .entrada .leve { font-size: 0.95rem; }
 .entrada :focus-visible { outline-color: var(--tinta); }
-.palco:has(.entrada:not([hidden])) .marca { background: none; color: var(--tinta); padding-left: 10px; }
-.palco:has(.entrada:not([hidden])) .meio { z-index: 1; }
+.palco:has(.entrada:not([hidden])) .meio { inset: 72px 14px auto; z-index: 1; }
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* No celular o painel sobe por baixo da foto; no computador fica sempre ao lado. */
@@ -65,9 +70,9 @@ body:not(.medindo):not(.em-casa) .painel { display: none; }
 .captura h3 { margin-bottom: 10px; }
 #experimentar { margin: 8px 0; min-width: 0; }
 .captura input { background: var(--fundo); }
-.tons { display: flex; gap: 6px; }
-.tons .amostra { flex: 1 1 var(--parte); min-width: 60px; background: var(--fundo); font-size: 0.86rem; }
-.tons .amostra > span { padding: 7px 6px 9px 8px; overflow-wrap: anywhere; }
+.tons { display: flex; gap: 5px; }
+.tons .amostra { flex: 1 1 var(--parte); min-width: 65px; background: var(--fundo); font-size: 0.8rem; }
+.tons .amostra > span { padding: 7px 2px 9px 6px; }
 .tons .amostra > i { min-height: 72px; }
 .tons .amostra .codigo { font-size: 0.71rem; letter-spacing: -0.02em; }
 .perto { display: flex; align-items: center; gap: 10px; font-size: 0.98rem; }
@@ -108,9 +113,14 @@ summary { padding: 8px 0; font-weight: 600; cursor: pointer; }
   body:not(.medindo):not(.em-casa) .painel, .em-casa .palco { display: block; }
   body:not(.medindo) #captura { display: none; }
   .painel > * { padding: 28px 28px 36px; }
-  .latas { flex-wrap: wrap; margin: 0; padding: 4px 0 0; }
+  .entrada { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+  .entrada > div:last-child { padding: 40px clamp(28px, 4vw, 64px); }
+  .latas { flex-wrap: wrap; margin: 0; padding: 4px 0 0; overflow: visible; }
   .latas .amostra { flex: 0 0 calc((100% - 24px) / 4); }
   #fechar-casa, #abrir-casa, #entrada-casa { display: none; }
+}
+@media (max-width: 899px) {
+  .tons .codigo { display: none; } /* cinco cores lado a lado não deixam espaço para o código */
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 1ms !important; }

@@ -42,3 +42,8 @@ export function gravarLimite(valor) {
     // sem guardar, o limite vale só nesta visita
   }
 }
+
+// Guarda o site no aparelho, para as próximas visitas. Sem isso, ele funciona igual, só que pela rede.
+navigator.serviceWorker
+  ?.register(new URL("../sw.js", import.meta.url))
+  .catch((erro) => console.warn("O site não ficou guardado no aparelho:", erro));

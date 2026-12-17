@@ -45,7 +45,9 @@ def test_captura_pinta_e_guarda(pedir):
     imagem, dentro = foto()
     medida = pedir("capturar", imagem.tobytes(), 60, 40, dentro.tobytes(), False)
     assert medida["tons"][0]["nome"] == "vermelho"
-    assert len(pedir("sugestoes", 0)) == 6
+    sobre = pedir("sobre_o_tom", 0)
+    assert len(sobre["sugestoes"]) == 6
+    assert sobre["catalogo"]["delta"] < 5
 
     nova = np.frombuffer(pedir("pintar", 0, "#285aaa"), np.uint8).reshape(40, 60, 4)
     assert np.abs(nova[20, 30, :3].astype(int) - [40, 90, 170]).max() <= 2
