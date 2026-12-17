@@ -24,6 +24,7 @@ let ultimoLugar = "";
 let pythonPronto = false;
 let pythonFalhou = false;
 let medindoAoVivo = false;
+let somando = false; // o próximo toque entra no objeto já medido, em vez de começar outro
 
 const recado = (texto) => ($("recado").textContent = texto);
 const ajusteLigado = () => $("folha").getAttribute("aria-pressed") === "true";
@@ -64,7 +65,13 @@ function fecharMedida() {
   medidas++;
   captura = null;
   document.body.classList.remove("medindo");
-  $("comparar").hidden = true;
+  $("comparar").hidden = $("somar").hidden = true;
+  esperarParte(false);
+}
+
+function esperarParte(sim) {
+  somando = sim;
+  $("somar").setAttribute("aria-pressed", String(sim));
 }
 
 // Imagem e coordenadas
@@ -160,7 +167,7 @@ async function tocar(evento) {
     return medir(ponto);
   }
   const ponto = noQuadro(evento);
-  if (ponto) medir(ponto);
+  if (ponto) medir(ponto, somando ? captura : null);
 }
 
 async function disparar() {
@@ -199,7 +206,7 @@ async function esperarVisao() {
   }
 }
 
-async function medir([x, y]) {
+async function medir([x, y], anterior = null) {
   const minha = ++medidas;
   const tarde = () => minha !== medidas;
   captura = null;
@@ -207,7 +214,8 @@ async function medir([x, y]) {
   $("painel").scrollTop = 0;
   $("captura-titulo").textContent = pythonPronto ? "Medindo" : "Preparando a medição";
   $("medida").hidden = true;
-  $("comparar").hidden = true;
+  $("comparar").hidden = $("somar").hidden = true;
+  esperarParte(false);
   parada.getContext("2d").drawImage(quadro, 0, 0); // apaga a tinta do objeto anterior
 
   const { width: W, height: H } = quadro;
@@ -238,16 +246,22 @@ async function medir([x, y]) {
       for (let i = caixa.y; i < caixa.y + caixa.h; i++)
         dentro.fill(1, i * W + caixa.x, i * W + caixa.x + caixa.w);
     }
+    if (anterior) {
+      anterior.dentro.forEach((v, i) => v && (dentro[i] = 1));
+      caixa = caixaDe(dentro);
+      nome = anterior.nome || nome;
+    }
     limparMarcas();
     recado(pythonPronto ? aviso : "Toque guardado. As cores aparecem assim que a medição carregar.");
     const imagem = miniatura(caixa, ponto ? null : dentro);
     const rgba = new Uint8Array(pincel.getImageData(0, 0, W, H).data.buffer);
     const r = await pedir("capturar", rgba, W, H, dentro, ponto, x, y);
-    const sugestoes = ponto ? [] : await pedir("sugestoes", r.tom);
+    const sobre = await pedir("sobre_o_tom", r.tom);
     if (tarde()) return;
     recado(aviso);
-    captura = { ...r, sugestoes, ponto, nome, imagem, ideia: "" };
+    captura = { ...r, ...sobre, ponto, nome, imagem, dentro, ideia: "" };
     mostrarMedida();
+    if (anterior?.ideia) manterIdeia(anterior.ideia);
     if (ajusteLigado()) pintar(); // mostra a foto já com a luz corrigida
   } catch (erro) {
     if (tarde()) return;
@@ -298,15 +312,11 @@ const amostra = (classe, cor, nome, detalhe, pressionada) =>
   `<i style="background:${cor}"></i><span>${limpar(nome)}<small>${detalhe}</small></span></button>`;
 
 function mostrarMedida() {
-  const { tons, catalogo, parecida, ponto, nome } = captura;
+  const { tons, ponto, nome } = captura;
   $("captura-titulo").textContent = nome || maiuscula(tons[0].nome);
   mostrarTons();
-  const perto = `<i style="background:${catalogo.hex}"></i><span>No catálogo, a mais próxima é <b>${limpar(catalogo.nome)}</b>, com diferença ${numero(catalogo.delta, 1)}.`;
-  const igual = parecida
-    ? ` Em casa, parece com ${limpar(parecida.nome)} (${limpar(parecida.ambiente)}).`
-    : "";
-  $("catalogo-perto").innerHTML = `${perto}${igual}</span>`;
   $("experimentar").hidden = ponto;
+  $("somar").hidden = modo !== "objeto" || ponto;
   if (!ponto) mostrarLatas();
   $("nome").value = nome;
   $("nome").placeholder = maiuscula(tons[0].nome);
@@ -316,6 +326,15 @@ function mostrarMedida() {
   $("ambiente").value = ultimoLugar;
   marcarLugar();
   $("medida").hidden = false;
+}
+
+function mostrarPerto() {
+  const { catalogo, parecida } = captura;
+  const perto = `<i style="background:${catalogo.hex}"></i><span>No catálogo, a mais próxima é <b>${limpar(catalogo.nome)}</b>, com diferença ${numero(catalogo.delta, 1)}.`;
+  const igual = parecida
+    ? ` Em casa, parece com ${limpar(parecida.nome)} (${limpar(parecida.ambiente)}).`
+    : "";
+  $("catalogo-perto").innerHTML = `${perto}${igual}</span>`;
 }
 
 function mostrarTons() {
@@ -328,6 +347,7 @@ function mostrarTons() {
   [...$("tons").children].forEach((b, i) => b.style.setProperty("--parte", `${tons[i].parte * 100}%`));
   $("experimentar-titulo").textContent =
     tons.length > 1 ? `Trocar o ${tons[tom].nome} por` : "Experimente outra cor";
+  mostrarPerto();
 }
 
 function mostrarLatas() {
@@ -342,6 +362,14 @@ function mostrarLatas() {
     target.parentElement.querySelector("i").style.background = target.value;
     experimentar(target.value, target.parentElement);
   });
+}
+
+// Depois de incluir outra parte, a cor que estava sendo experimentada continua.
+function manterIdeia(cor) {
+  const igual = $("latas").querySelector(`button:not(.original)[data-cor="${cor}"]`);
+  const livre = $("latas").querySelector(".lata-livre");
+  if (!igual) livre.querySelector("i").style.background = livre.querySelector("input").value = cor;
+  experimentar(cor, igual ?? livre);
 }
 
 function experimentar(cor, lata) {
@@ -541,9 +569,10 @@ $("tons").addEventListener("click", async ({ target }) => {
   const desta = captura;
   Object.assign(captura, { tom: i, ideia: "" });
   mostrarTons();
-  const sugestoes = await pedir("sugestoes", i);
+  const sobre = await pedir("sobre_o_tom", i);
   if (desta !== captura || captura.tom !== i) return;
-  captura.sugestoes = sugestoes;
+  Object.assign(captura, sobre);
+  mostrarPerto();
   mostrarLatas();
   $("comparar").hidden = true;
   pintar();
@@ -551,6 +580,10 @@ $("tons").addEventListener("click", async ({ target }) => {
 $("latas").addEventListener("click", ({ target }) => {
   const lata = target.closest("button");
   if (lata) experimentar(lata.classList.contains("original") ? "" : lata.dataset.cor, lata);
+});
+$("somar").addEventListener("click", () => {
+  esperarParte(!somando);
+  recado(somando ? "Toque na parte que faltou." : "");
 });
 const mostrarAntes = () => {
   if (ajusteLigado()) return pintar(null);

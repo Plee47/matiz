@@ -7,6 +7,8 @@
     <meta name="theme-color" content="#1c1c1c" />
     <title>Câmera · Matiz</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icone-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap" />
@@ -21,15 +23,20 @@
       <div class="mira" id="mira" aria-hidden="true" hidden></div>
 
       <div class="entrada" id="entrada">
-        <h1>E se fosse de outra cor?</h1>
-        <p>Aponte para um objeto e toque nele. Você vê as cores que ele tem e experimenta outras, com a sombra e o brilho no lugar.</p>
-        <div class="acoes">
-          <button type="button" class="forte" id="abrir">Abrir câmera</button>
-          <label class="botao">Usar uma foto<input type="file" id="arquivo" accept="image/*" /></label>
-          <label class="botao" id="reserva" hidden>Abrir o aplicativo da câmera<input type="file" id="arquivo-3" accept="image/*" capture="environment" /></label>
-          <button type="button" id="entrada-casa" hidden>Minha casa</button>
+        <div class="vitrine" role="img" aria-label="A mesma xícara, com a mesma sombra e o mesmo brilho, em quatro cores">
+          <img src="xicara.jpg" alt="" /><img src="xicara-amarela.jpg" alt="" /><img src="xicara-azul.jpg" alt="" /><img src="xicara-verde.jpg" alt="" />
         </div>
-        <p class="leve">A imagem não sai do seu aparelho. Na primeira vez, baixa uns 30 MB: prefira o Wi-Fi.</p>
+        <div>
+          <h1>E se fosse de outra cor?</h1>
+          <p>Aponte para um objeto e toque nele. Você vê as cores que ele tem e experimenta outras.</p>
+          <div class="acoes">
+            <button type="button" class="forte" id="abrir">Abrir câmera</button>
+            <label class="botao">Usar uma foto<input type="file" id="arquivo" accept="image/*" /></label>
+            <label class="botao" id="reserva" hidden>Abrir o aplicativo da câmera<input type="file" id="arquivo-3" accept="image/*" capture="environment" /></label>
+            <button type="button" id="entrada-casa" hidden>Minha casa</button>
+          </div>
+          <p class="leve">A imagem não sai do seu aparelho. Na primeira vez, baixa uns 20 MB. Depois, abre até sem internet.</p>
+        </div>
       </div>
 
       <header class="alto">
@@ -47,7 +54,10 @@
       <div class="meio">
         <div class="ao-vivo" id="ao-vivo" hidden>Preparando as cores…</div>
         <p class="recado" id="recado" role="status"></p>
-        <button type="button" class="comparar" id="comparar" hidden>Segure para ver como era</button>
+        <div class="sobre-foto">
+          <button type="button" id="somar" aria-pressed="false" hidden>Incluir outra parte</button>
+          <button type="button" class="comparar" id="comparar" hidden>Segure para ver antes</button>
+        </div>
       </div>
 
       <div class="baixo" id="baixo" hidden>
