@@ -41,3 +41,8 @@ def test_ambiente_neutro_recebe_cores_de_varios_matizes():
     assert len(achadas) == 5
     assert all(polar(c)[1] > 15 for _, c in achadas)
     assert np.ptp(matizes) > 180
+
+
+def test_nao_oferece_mais_escura_que_o_quase_preto():
+    assert "mais escura" not in dict(sugerir([Tom("#290903", 1)], CORES, LAB))
+    assert "mais clara" not in dict(sugerir([Tom("#fff3c4", 1)], CORES, LAB))

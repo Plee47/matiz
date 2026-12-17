@@ -40,10 +40,14 @@ def alvos(tons: list[Tom]) -> dict[str, np.ndarray]:
         giros = {"quente": 45, "amarela": 88, "verde": 150, "azul": 265, "rosa": 5}
         luz = float(np.clip(base[0], 45, 70))
         return {nome: _polar(luz, CROMA_DE_PARTIDA, h) for nome, h in giros.items()}
-    return {
-        nome: _polar(float(np.clip(base[0] + luz, 18, 94)), croma * fator, matiz + giro)
-        for nome, (giro, fator, luz) in REGRAS.items()
-    }
+    saida = {}
+    for nome, (giro, fator, luz) in REGRAS.items():
+        nova = float(np.clip(base[0] + luz, 10, 94))
+        # Não há cor mais escura que o preto nem mais clara que o branco: a regra fica de fora.
+        if nome.startswith("mais ") and abs(nova - base[0]) < 10:
+            continue
+        saida[nome] = _polar(nova, croma * fator, matiz + giro)
+    return saida
 
 
 def _polar(luz: float, croma: float, matiz: float) -> np.ndarray:
