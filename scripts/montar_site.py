@@ -13,16 +13,30 @@ from html import escape
 from pathlib import Path
 
 from matiz.catalogo import Cor, ler
+from matiz.limiar import RODADAS
 from matiz.relatorio import analisar, curvas
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "_site"
 CATALOGO = RAIZ / "dados" / "catalogo.csv"
-AVALIACAO = RAIZ / "dados" / "avaliacao_paleta.json"
+PINTURAS = {
+    "chapada": "Cor chapada",
+    "proporcao": "Proporção no RGB",
+    "soma_no_lab": "Soma no CIELAB",
+    "dicromatico": "Cor e brilho separados",
+}
 
 
 def inteiro(valor: int) -> str:
     return f"{valor:,}".replace(",", ".")
+
+
+def decimal(valor: float) -> str:
+    return f"{valor:.1f}".replace(".", ",")
+
+
+def ler_avaliacao(nome: str) -> dict:
+    return json.loads((RAIZ / "dados" / f"avaliacao_{nome}.json").read_text(encoding="utf-8"))
 
 
 def textos(cores: list[Cor], r: dict, formula_76: dict) -> dict[str, str]:
@@ -37,6 +51,7 @@ def textos(cores: list[Cor], r: dict, formula_76: dict) -> dict[str, str]:
         "com_irma_pct": f"{r['com_irma'] / r['medidas']:.0%}",
         "sobram_pct": f"{r['sobram'] / r['medidas']:.0%}",
         "sobram": inteiro(r["sobram"]),
+        "distintas": inteiro(r["distintas"]),
         "estoque": f"{r['estoque_nas_que_sobram']:.0%}",
         "vendas": f"{r['vendas_nas_que_sobram']:.0%}",
         "fora": inteiro(r["total"] - r["medidas"]),
@@ -45,7 +60,8 @@ def textos(cores: list[Cor], r: dict, formula_76: dict) -> dict[str, str]:
         "plantadas": str(len(plantadas)),
         "achadas": str(len(achadas)),
         "trocadas": "".join(
-            f'<li><i style="background:{x["hex"]}"></i>{escape(x["nome"])}</li>'
+            f'<li class="amostra"><i style="background:{x["hex"]}"></i>'
+            f"<span>{escape(x['nome'])}</span></li>"
             for x in estranhas[:14]
         ),
         "cadeia": inteiro(r["cadeia"]["cores"]),
@@ -56,13 +72,45 @@ def textos(cores: list[Cor], r: dict, formula_76: dict) -> dict[str, str]:
     }
 
 
-def textos_da_camera(avaliacao: dict) -> dict[str, str]:
-    quente = avaliacao["luzes"]["lampada_quente"]
+def textos_da_paleta(avaliacao: dict) -> dict[str, str]:
+    quente, metodos = avaliacao["luzes"]["lampada_quente"], avaliacao["metodos"]
     return {
         "cenas": inteiro(avaliacao["cenas"]),
-        "quente_sem": f"{quente['sem_folha']:.1f}".replace(".", ","),
-        "quente_com": f"{quente['com_folha']:.1f}".replace(".", ","),
-        "quantidade": f"{avaliacao['metodos']['paleta']['quantidade_certa']:.0%}",
+        "quente_sem": decimal(quente["sem_folha"]),
+        "quente_com": decimal(quente["com_folha"]),
+        "quantidade": f"{metodos['paleta']['quantidade_certa']:.0%}",
+        "quatro_fixos": f"{metodos['quatro_fixos']['quantidade_certa']:.0%}",
+    }
+
+
+def textos_do_teste(avaliacao: dict) -> dict[str, str]:
+    adaptativo, fixo = (avaliacao[m]["erro"] for m in ("adaptativo", "fixo"))
+    if adaptativo[RODADAS - 1] >= fixo[-1]:
+        raise ValueError("a página diz que o teste adaptativo ganha, e agora não: reveja o texto")
+    return {
+        "pessoas": inteiro(avaliacao["pessoas"]),
+        "rodadas": str(RODADAS),
+        "erro_adaptativo": f"{adaptativo[RODADAS - 1]:.0%}",
+        "erro_fixo_24": f"{fixo[-1]:.0%}",
+    }
+
+
+def textos_da_pintura(avaliacao: dict) -> dict[str, str]:
+    metodos = avaliacao["metodos"]
+    for origem in ("claro", "escuro"):
+        if min(PINTURAS, key=lambda m: metodos[m][origem]) != "dicromatico":
+            raise ValueError("a página diz que a pintura escolhida ganha, e agora não: reveja")
+    ordem = sorted(PINTURAS, key=lambda m: metodos[m]["claro"])
+    return {
+        "cenas_pintura": inteiro(avaliacao["cenas"]),
+        "ruido": decimal(metodos["so_ruido"]["claro"]),
+        "barras_pintura": "".join(
+            f"<li{' class="meu-metodo"' if m == 'dicromatico' else ''}>{PINTURAS[m]}"
+            f'<div style="--v:{metodos[m]["claro"]:.2f}">{decimal(metodos[m]["claro"])}</div></li>'
+            for m in ordem
+        ),
+        "escuro_nosso": decimal(metodos["dicromatico"]["escuro"]),
+        "escuro_segundo": decimal(sorted(metodos[m]["escuro"] for m in PINTURAS)[1]),
     }
 
 
@@ -80,9 +128,11 @@ def montar(saida: Path = SAIDA) -> list[str]:
         shutil.rmtree(saida)
     shutil.copytree(RAIZ / "web", saida, ignore=shutil.ignore_patterns("__pycache__"))
 
-    preencher(saida / "index.html", textos(cores, resultado, dados["formula_76"]))
-    avaliacao = json.loads(AVALIACAO.read_text(encoding="utf-8"))
-    preencher(saida / "camera.html", textos_da_camera(avaliacao))
+    paleta, teste = textos_da_paleta(ler_avaliacao("paleta")), ler_avaliacao("teste")
+    valores = textos(cores, resultado, dados.pop("formula_76")) | paleta | textos_do_teste(teste)
+    preencher(saida / "index.html", valores | textos_da_pintura(ler_avaliacao("pintura")))
+    preencher(saida / "camera.html", paleta)
+    dados["teste"] = {m: teste[m]["erro"] for m in ("adaptativo", "fixo")}
     (saida / "dados.json").write_text(
         json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )

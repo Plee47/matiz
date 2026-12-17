@@ -1,0 +1,52 @@
+/* A cor da página vem só dos dados. O resto é cinza neutro, porque qualquer cor em volta muda a
+   percepção das amostras. As letras são a Atkinson Hyperlegible, feita para quem enxerga pouco. */
+:root {
+  --fundo: #f0f0f0;
+  --papel: #ffffff;
+  --tinta: #171717;
+  --tinta-2: #595959;
+  --linha: #d2d2d2;
+  --cinza-medio: #777777; /* L* = 50, o fundo de referência para comparar cores */
+  --serie-1: #257de0;
+  --serie-2: #f47230;
+  --texto: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --codigo: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --canto: 10px;
+  --saida: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: 400 1.0625rem/1.5 var(--texto); }
+[hidden] { display: none !important; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+h1, h2, h3, p, figure, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 4.7vw, 4.25rem); font-weight: 800; }
+h2 { font-size: clamp(1.9rem, 3.7vw, 3.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+p { text-wrap: pretty; max-width: 62ch; }
+b { font-weight: 700; }
+.leve { color: var(--tinta-2); }
+.codigo { font-family: var(--codigo); font-size: 0.86em; }
+
+button, .botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px; border: 0; border-radius: 99px; background: var(--papel); color: var(--tinta); font: 600 1.0625rem/1.2 var(--texto); text-decoration: none; cursor: pointer; transition: transform 140ms var(--saida), background-color 140ms; }
+button:active, .botao:active { transform: scale(0.97); }
+button:disabled { opacity: 0.45; cursor: default; }
+.forte { background: var(--tinta); color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover, .botao:hover { background: #e2e2e2; }
+  .forte:not(:disabled):hover { background: #3d3d3d; }
+}
+input[type="text"] { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid #8a8a8a; border-radius: var(--canto); background: var(--papel); color: inherit; font: 500 1.0625rem var(--texto); }
+input[type="range"] { width: 100%; height: 36px; margin: 0; accent-color: var(--tinta); cursor: pointer; }
+label { font-weight: 600; }
+
+/* Amostra de tinta: a cor em cima, o nome embaixo, como num mostruário. */
+.amostra { display: grid; grid-template-rows: auto 1fr; min-height: 0; padding: 0; border-radius: var(--canto); overflow: hidden; background: var(--papel); color: var(--tinta); font: 600 0.92rem/1.25 var(--texto); text-align: left; align-items: stretch; justify-content: stretch; gap: 0; }
+.amostra > i { display: block; min-height: 64px; }
+.amostra > span { padding: 8px 10px 10px; }
+.amostra small { display: block; color: var(--tinta-2); font-weight: 400; font-size: 0.82rem; }
+button.amostra[aria-pressed="true"] { outline: 3px solid var(--tinta); outline-offset: 2px; }
