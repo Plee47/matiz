@@ -28,9 +28,11 @@ export async function montarPintura() {
 
   await pronto;
   const pixels = new Uint8Array(original.data);
-  const { tons, sugestoes } = await pedir("capturar", pixels, L, A, dentro, false);
+  const { tons } = await pedir("capturar", pixels, L, A, dentro, false);
   // O vermelho da louça, e não o metal da colher nem o preto da sombra.
   const qual = Math.max(0, tons.findIndex((t) => /vermelho|marrom/.test(t.nome)));
+
+  const sugestoes = await pedir("sugestoes", qual);
 
   let vez = 0;
   async function pintar(cor) {

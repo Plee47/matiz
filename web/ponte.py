@@ -108,8 +108,13 @@ class Ponte:
         cor = np.rint(equilibrar(np.median(_rgb(pixels), axis=0), self.ganhos))
         return {"hex": rgb_para_hex(cor), "nome": nomear(cor)}
 
-    def capturar(self, rgba, largura: int, altura: int, dentro, ponto: bool) -> dict:
-        """Mede o que foi tocado e guarda a imagem, para quem quiser experimentar outra cor."""
+    def capturar(
+        self, rgba, largura: int, altura: int, dentro, ponto: bool, x=None, y=None
+    ) -> dict:
+        """Mede o que foi tocado e guarda a imagem, para quem quiser experimentar outra cor.
+
+        Com a posição do toque, `tom` é a cor que estava debaixo do dedo.
+        """
         imagem = np.frombuffer(rgba, np.uint8).reshape(altura, largura, 4)[..., :3]
         if not np.allclose(self.ganhos, 1):
             imagem = np.rint(equilibrar(imagem, self.ganhos)).astype(np.uint8)
@@ -130,13 +135,22 @@ class Ponte:
             ja = {"nome": item.nome, "ambiente": item.ambiente, "delta": d}
         return {
             "tons": [_tom(t) for t in self.tons],
+            "tom": 0 if x is None else self._tom_em(int(x), int(y)),
             "catalogo": perto,
             "parecida": ja,
-            "sugestoes": [
-                self._do_catalogo(c) | {"regra": regra}
-                for regra, c in sugerir(self.tons, self.cores, self.lab)
-            ],
         }
+
+    def _tom_em(self, x: int, y: int, raio: int = 3) -> int:
+        perto = self.imagem[max(0, y - raio) : y + raio + 1, max(0, x - raio) : x + raio + 1]
+        cor = rgb_para_lab(np.median(perto.reshape(-1, 3), axis=0))
+        tons = rgb_para_lab(np.array([hex_para_rgb(t.hex) for t in self.tons]))
+        return int(delta_e_2000(cor, tons).argmin())
+
+    def sugestoes(self, qual: int) -> list[dict]:
+        """Cores do catálogo para pôr no lugar de um tom. Se ele for neutro, valem os outros."""
+        outros = [t for i, t in enumerate(self.tons) if i != qual]
+        achadas = sugerir([self.tons[qual], *outros], self.cores, self.lab)
+        return [self._do_catalogo(c) | {"regra": regra} for regra, c in achadas]
 
     def pintar(self, qual: int, cor: str | None) -> bytes:
         """A foto em RGBA com um dos tons trocado. Sem cor, devolve a foto como foi medida."""

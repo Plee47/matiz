@@ -2,96 +2,102 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Aponte a câmera, toque num objeto e guarde as cores dele por cômodo. Tudo roda no seu aparelho." />
-    <meta name="theme-color" content="#efefef" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Aponte a câmera, toque num objeto, veja as cores dele e experimente outras. Tudo roda no seu aparelho." />
+    <meta name="theme-color" content="#1c1c1c" />
     <title>Câmera · Matiz</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="estilo.css" />
+    <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap" />
+    <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="camera.css" />
   </head>
-  <body data-python="camera_ui">
-    <header class="topo">
-      <a class="marca" href="./">
-        <svg viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#f2a600" /><circle cx="26" cy="14" r="12" fill="#f47230" fill-opacity=".85" /></svg>
-        Matiz
-      </a>
-      <nav aria-label="Páginas"><a href="./">Início</a><a href="https://github.com/Plee47/matiz">Código</a></nav>
-    </header>
+  <body>
+    <main class="palco" id="palco">
+      <video id="video" playsinline muted autoplay hidden></video>
+      <canvas id="parada" hidden></canvas>
+      <canvas id="marcas" aria-hidden="true"></canvas>
+      <div class="mira" id="mira" aria-hidden="true" hidden></div>
 
-    <main class="estudio">
-      <div class="coluna-camera">
-        <h1>As cores da sua casa</h1>
-        <div class="cartao visor" id="visor">
-          <video id="video" playsinline muted autoplay hidden></video>
-          <img id="foto" alt="" hidden />
-          <canvas id="marcas" aria-hidden="true"></canvas>
-          <div class="mira" id="mira" aria-hidden="true" hidden></div>
-          <div class="ao-vivo" id="ao-vivo" hidden>Preparando as cores…</div>
-          <div class="entrada" id="entrada">
-            <p>Aponte para um objeto e toque nele para pegar as cores. A imagem não sai do seu aparelho.</p>
-            <button type="button" id="abrir">Abrir câmera</button>
-            <label class="botao-arquivo">Usar uma foto<input type="file" id="arquivo" accept="image/*" /></label>
-            <label class="botao-arquivo" id="reserva" hidden>Abrir o aplicativo da câmera<input type="file" id="arquivo-3" accept="image/*" capture="environment" /></label>
-          </div>
+      <div class="entrada" id="entrada">
+        <h1>E se fosse de outra cor?</h1>
+        <p>Aponte para um objeto e toque nele. Você vê as cores que ele tem e experimenta outras, com a sombra e o brilho no lugar.</p>
+        <div class="acoes">
+          <button type="button" class="forte" id="abrir">Abrir câmera</button>
+          <label class="botao">Usar uma foto<input type="file" id="arquivo" accept="image/*" /></label>
+          <label class="botao" id="reserva" hidden>Abrir o aplicativo da câmera<input type="file" id="arquivo-3" accept="image/*" capture="environment" /></label>
+          <button type="button" id="entrada-casa" hidden>Minha casa</button>
         </div>
-
-        <div class="comandos" id="comandos" hidden>
-          <button type="button" class="forte" id="disparar">Tirar foto</button>
-          <div class="modos" role="group" aria-label="O que o toque pega">
-            <button type="button" id="modo-ponto" aria-pressed="true">Um ponto</button>
-            <button type="button" id="modo-objeto" aria-pressed="false">Reconhecer objetos</button>
-          </div>
-          <button type="button" id="folha" aria-pressed="false">Folha branca</button>
-          <button type="button" id="virar" hidden>Virar câmera</button>
-          <label class="botao-arquivo">Escolher foto<input type="file" id="arquivo-2" accept="image/*" /></label>
-        </div>
-        <p class="recado" id="recado" role="status" data-aviso>Preparando a medição. Só demora na primeira vez.</p>
-
-        <form class="cartao captura" id="captura" hidden>
-          <div class="captura-topo">
-            <img id="miniatura" alt="O que foi capturado" />
-            <div><h2 id="captura-titulo"></h2><p class="nota" id="captura-igual"></p></div>
-          </div>
-          <div class="tons" id="captura-tons"></div>
-          <label for="nome">Nome do objeto</label>
-          <input type="text" id="nome" maxlength="40" autocomplete="off" />
-          <label for="ambiente">Onde guardar</label>
-          <div class="lugares" id="lugares"></div>
-          <input type="text" id="ambiente" maxlength="30" autocomplete="off" placeholder="Ou escreva outro cômodo ou sessão" />
-          <div class="botoes">
-            <button type="button" id="descartar">Descartar</button>
-            <button type="submit" class="forte">Guardar</button>
-          </div>
-        </form>
+        <p class="leve">A imagem não sai do seu aparelho. Na primeira vez, baixa uns 30 MB: prefira o Wi-Fi.</p>
       </div>
 
-      <div class="coluna-base">
-        <div class="base-topo">
-          <h2>Cores guardadas</h2>
-          <button type="button" id="baixar" hidden>Baixar CSV</button>
+      <header class="alto">
+        <a class="marca" href="./">
+          <svg viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#f2a600" /><circle cx="26" cy="14" r="12" fill="#f47230" fill-opacity=".85" /></svg>
+          Matiz
+        </a>
+        <div class="ajustes" id="ajustes" hidden>
+          <button type="button" id="folha" aria-pressed="false">Folha branca</button>
+          <button type="button" id="virar" hidden>Virar</button>
         </div>
-        <div id="base"></div>
-        <details class="cartao sobre">
-          <summary>Quanto dá para confiar nestas cores?</summary>
-          <p>
-            A câmera não é um instrumento de medição: ela ajusta luz e tom sozinha. Testei o método em
-            {{cenas}} cenas simuladas por tipo de luz, com sombra, ruído e resposta conhecida. Sob
-            lâmpada quente, o erro típico foi de {{quente_sem}}; depois de apontar para uma folha branca,
-            caiu para {{quente_com}}. A quantidade de cores do objeto saiu certa em {{quantidade}} das cenas.
-          </p>
-          <p>
-            Por isso duas cores só aparecem como parecidas aqui quando a diferença fica abaixo de 5, e não
-            de 2. Antes de comprar tinta, confira com uma amostra na mão.
-          </p>
-        </details>
+        <button type="button" id="fechar" hidden>Voltar</button>
+      </header>
+
+      <div class="meio">
+        <div class="ao-vivo" id="ao-vivo" hidden>Preparando as cores…</div>
+        <p class="recado" id="recado" role="status"></p>
+        <button type="button" class="comparar" id="comparar" hidden>Segure para ver como era</button>
+      </div>
+
+      <div class="baixo" id="baixo" hidden>
+        <div class="modos" id="modos" role="group" aria-label="O que o toque pega">
+          <button type="button" data-modo="ponto" aria-pressed="false">Ponto</button>
+          <button type="button" data-modo="objeto" aria-pressed="true">Objeto</button>
+          <button type="button" data-modo="cena" aria-pressed="false">Cena toda</button>
+        </div>
+        <div class="disparo">
+          <label class="lateral">Galeria<input type="file" id="arquivo-2" accept="image/*" /></label>
+          <button type="button" class="disparar" id="disparar" aria-label="Tirar foto"></button>
+          <button type="button" class="lateral" id="abrir-casa">Minha casa</button>
+        </div>
       </div>
     </main>
 
-    <script src="iniciar.js" defer></script>
-    <script type="module" src="visao.js"></script>
+    <aside class="painel" id="painel" aria-label="Cores">
+      <form class="captura" id="captura">
+        <h2 id="captura-titulo">Medindo</h2>
+        <div id="medida" hidden>
+          <div class="tons" id="tons" role="group" aria-label="Cores encontradas"></div>
+          <p id="catalogo-perto" class="perto"></p>
+          <div id="experimentar">
+            <h3 id="experimentar-titulo">Experimente outra cor</h3>
+            <div class="latas" id="latas" role="group" aria-label="Cores para experimentar"></div>
+          </div>
+          <label for="nome">Nome</label>
+          <input type="text" id="nome" maxlength="40" autocomplete="off" />
+          <label for="ambiente">Onde fica</label>
+          <div class="lugares" id="lugares"></div>
+          <input type="text" id="ambiente" maxlength="30" autocomplete="off" placeholder="Ou escreva outro cômodo" />
+          <button type="submit" class="forte">Guardar</button>
+        </div>
+      </form>
+
+      <section id="casa">
+        <div class="casa-topo">
+          <h2>Minha casa</h2>
+          <button type="button" id="fechar-casa">Voltar</button>
+        </div>
+        <div id="ambientes"></div>
+        <button type="button" id="baixar" hidden>Baixar tudo em CSV</button>
+        <details>
+          <summary>Quanto dá para confiar nestas cores?</summary>
+          <p>A câmera ajusta luz e tom sozinha. Testei o método em {{cenas}} cenas simuladas por tipo de luz: sob lâmpada quente, o erro típico foi de {{quente_sem}}, e caiu para {{quente_com}} depois de apontar para uma folha branca.</p>
+          <p>Por isso duas cores só aparecem como parecidas aqui abaixo de 5, e não de 2. Antes de comprar tinta, confira com uma amostra na mão.</p>
+        </details>
+      </section>
+    </aside>
+
+    <script type="module" src="js/camera.js"></script>
   </body>
 </html>

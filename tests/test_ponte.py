@@ -45,7 +45,7 @@ def test_captura_pinta_e_guarda(pedir):
     imagem, dentro = foto()
     medida = pedir("capturar", imagem.tobytes(), 60, 40, dentro.tobytes(), False)
     assert medida["tons"][0]["nome"] == "vermelho"
-    assert len(medida["sugestoes"]) == 6
+    assert len(pedir("sugestoes", 0)) == 6
 
     nova = np.frombuffer(pedir("pintar", 0, "#285aaa"), np.uint8).reshape(40, 60, 4)
     assert np.abs(nova[20, 30, :3].astype(int) - [40, 90, 170]).max() <= 2
@@ -58,6 +58,14 @@ def test_captura_pinta_e_guarda(pedir):
     assert (item["nome"], item["ideia"], item["ideia_nome"]) == ("Almofada", "#285aaa", "azul")
     assert pedir("base_abrir", casa["json"])["ambientes"] == casa["ambientes"]
     assert pedir("base_apagar", item["id"])["ambientes"] == []
+
+
+def test_o_tom_escolhido_e_o_que_estava_debaixo_do_dedo(pedir):
+    imagem, _ = foto()
+    tudo = np.ones((40, 60), np.uint8)
+    for x, y, nome in ((30, 20, "vermelho"), (5, 5, "branco")):
+        medida = pedir("capturar", imagem.tobytes(), 60, 40, tudo.tobytes(), False, x, y)
+        assert medida["tons"][medida["tom"]]["nome"] == nome
 
 
 def test_a_folha_branca_corrige_a_foto(pedir):
