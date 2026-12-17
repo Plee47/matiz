@@ -46,7 +46,12 @@ def test_terminal(tmp_path, capsys):
     assert "cor inválida" in capsys.readouterr().err
 
 
-def test_bits_dos_pontos_batem_com_as_que_sobram():
+def test_fusoes_do_espaco_batem_com_as_que_sobram():
     c = curvas(simular(300))
-    for i, sobram in enumerate(c["sobram"]):
-        assert sum(p[5] >> i & 1 for p in c["pontos"]) == sobram
+    espaco = c["espaco"]
+    for limite, sobram in zip(c["limites"], c["sobram"], strict=True):
+        degrau = round(limite / espaco["passo"], 6)
+        if degrau != int(degrau):
+            continue
+        ultima = [[para for k, para in m if k <= degrau][-1:] for m in espaco["mudancas"]]
+        assert sum(bool(u) and u[0] != i for i, u in enumerate(ultima)) == sobram

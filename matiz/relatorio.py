@@ -86,35 +86,44 @@ def analisar(cores: list[Cor], limite: float = 2) -> dict:
     }
 
 
-def curvas(cores: list[Cor], limite: float = 2) -> dict:
-    """Os dados dos gráficos da página."""
+def fusoes(cores: list[Cor], distancias: np.ndarray, passo: float = 0.1, ate: float = 6) -> list:
+    """Para cada cor, as mudanças de substituta conforme o limite sobe: pares [degrau, substituta].
+
+    No degrau 0 cada cor representa a si mesma. Guardar só as mudanças deixa o arquivo pequeno.
+    """
+    ordem = por_vendas(cores)
+    antes = np.arange(len(cores))
+    mudancas: list[list] = [[] for _ in cores]
+    for degrau in range(1, round(ate / passo) + 1):
+        agora = representantes(distancias, degrau * passo, ordem)
+        for i in np.flatnonzero(agora != antes):
+            mudancas[i].append([degrau, int(agora[i])])
+        antes = agora
+    return mudancas
+
+
+def curvas(cores: list[Cor], limite: float = 2, passo: float = 0.1) -> dict:
+    """Os dados dos gráficos e do espaço de cores da página."""
     medidas, _ = separar(cores)
     lab = lab_de(medidas)
     d = matriz(lab)
     ordem = por_vendas(medidas)
-    n = len(medidas)
-    sai = np.array([representantes(d, x, ordem) != np.arange(n) for x in LIMITES])
     irma = distancia_da_irma(d)
-    # Cada ponto leva um número em que o bit i diz se a cor sobra no limite i.
-    bits = (sai * (1 << np.arange(len(LIMITES)))[:, None]).sum(axis=0)
-    pares = np.triu_indices(n, 1)
+    pares = np.triu_indices(len(medidas), 1)
     iguais, iguais_76 = d[pares] < limite, matriz(lab, delta_e_76)[pares] < limite
     return {
         "limites": LIMITES,
         "com_irma": [int((irma < x).sum()) for x in LIMITES],
-        "sobram": sai.sum(axis=1).tolist(),
+        "sobram": [resumir(d, x, ordem).sobram for x in LIMITES],
         "acumulo": acumulo(d, limite).tolist(),
-        "pontos": [
-            [
-                c.nome,
-                c.hex,
-                round(float(p[1]), 1),
-                round(float(p[2]), 1),
-                round(float(m), 2),
-                int(b),
-            ]
-            for c, p, m, b in zip(medidas, lab, irma, bits, strict=True)
-        ],
+        "espaco": {
+            "passo": passo,
+            "cores": [
+                [c.codigo, c.nome, c.hex, *(round(float(v), 1) for v in p)]
+                for c, p in zip(medidas, lab, strict=True)
+            ],
+            "mudancas": fusoes(medidas, d, passo),
+        },
         "formula_76": {
             "pares": int(iguais.sum()),
             "achados": int((iguais & iguais_76).sum()),
