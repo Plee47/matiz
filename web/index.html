@@ -3,167 +3,160 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mede a diferença entre cores do jeito que o olho percebe, com a fórmula da ISO/CIE 11664-6, e encontra as repetidas num catálogo." />
-    <meta name="theme-color" content="#efefef" />
-    <title>Matiz · quantas cores do catálogo são a mesma?</title>
+    <meta name="description" content="Um catálogo de cores em três dimensões, um teste que mede o que o seu olho distingue e uma câmera que repinta a sua casa." />
+    <meta name="theme-color" content="#f0f0f0" />
+    <title>Matiz · quantas destas cores são a mesma?</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="estilo.css" />
+    <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="inicio.css" />
   </head>
-  <body data-python="interface">
-    <canvas id="faixa" aria-hidden="true"></canvas>
-    <header class="topo">
-      <a class="marca" href="#inicio">
+  <body>
+    <header class="topo largura">
+      <a class="marca" href="./">
         <svg viewBox="0 0 40 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#f2a600" /><circle cx="26" cy="14" r="12" fill="#f47230" fill-opacity=".85" /></svg>
         Matiz
       </a>
-      <nav aria-label="Seções">
+      <nav aria-label="Páginas e seções">
+        <a href="#olho">Teste do olho</a>
+        <a href="#provas">Provas</a>
         <a href="camera.html">Câmera</a>
-        <a href="#conferir">Conferir uma cor</a>
-        <a href="#catalogo">Catálogo</a>
-        <a href="#medicao">Medição</a>
         <a href="https://github.com/Plee47/matiz">Código</a>
       </nav>
     </header>
 
     <main>
-      <section class="abertura" id="inicio">
-        <div>
-          <h1>Estas duas cores são a mesma?</h1>
-          <p class="lide">
-            Um catálogo que ganha uma cor a cada pedido acaba cheio de cores que ninguém distingue.
-            O Matiz mede a diferença entre elas com a fórmula da ISO/CIE 11664-6 e mostra quais são,
-            na prática, repetidas.
-          </p>
-          <p>Antes dos números, teste o seu olho: são 12 pares.</p>
+      <section class="espaco" id="espaco">
+        <div class="largura abre">
+          <h1>Quantas destas cores são a mesma?</h1>
+          <p>Cada ponto é uma cor de um catálogo. Quanto mais perto, mais parecidas para o olho. Gire e toque numa delas.</p>
+          <div class="acoes">
+            <a class="botao forte" href="#olho">Testar o meu olho</a>
+            <a class="botao" href="camera.html">Abrir a câmera</a>
+          </div>
         </div>
-        <div class="cartao jogo" id="jogo" aria-live="polite">
-          <div class="par" id="par"><i></i><i></i></div>
-          <div class="jogo-rodape" id="jogo-rodape">
-            <p id="jogo-texto" data-aviso>Preparando os pares. Só demora na primeira vez.</p>
-            <div class="botoes">
-              <button type="button" id="iguais" disabled>Iguais</button>
-              <button type="button" id="diferentes" disabled>Diferentes</button>
+        <canvas id="nuvem" role="img" aria-label="As cores do catálogo em três dimensões: do escuro ao claro, do verde ao vermelho e do azul ao amarelo."></canvas>
+        <div class="largura">
+          <div class="comando" id="comando">
+            <div class="conta"><b id="bastam">{{distintas}}</b><span>cores bastam para representar as {{medidas}}</span></div>
+            <div class="trilho">
+              <input type="range" id="limite" min="0" max="60" step="1" value="20" aria-label="Limite de diferença entre duas cores" />
+              <span class="meu" id="meu" hidden>seu olho</span>
             </div>
+            <p>Com diferença abaixo de <b id="limite-valor">2,0</b>, duas cores viram uma só.</p>
           </div>
-          <div class="jogo-fim" id="jogo-fim" hidden></div>
+          <div class="ficha" id="ficha" aria-live="polite" hidden></div>
         </div>
       </section>
 
-      <section id="conferir">
-        <h2>Confira antes de cadastrar</h2>
-        <p class="intro">
-          Escolha uma cor. Ela é comparada com as {{medidas}} do catálogo de exemplo, e a decisão sai
-          da distância até a mais parecida: até 1, use a que já existe; de 1 a 2, alguém avalia; acima
-          de 2, a cor é nova.
-        </p>
-        <div class="cartao triagem">
-          <div class="escolha">
-            <label for="cor">Cor nova</label>
-            <input type="color" id="cor" value="#3366aa" disabled />
-            <label for="hex">Código da cor</label>
-            <input type="text" id="hex" value="#3366aa" maxlength="7" spellcheck="false" autocomplete="off" disabled />
-          </div>
-          <div class="parecer" id="parecer" aria-live="polite"><p data-aviso>Carregando o catálogo.</p></div>
-        </div>
-      </section>
-
-      <section id="camera" class="chamada">
-        <div>
-          <h2>Ou aponte a câmera</h2>
-          <p class="intro">
-            Toque num ponto ou num objeto inteiro: o Matiz reconhece, recorta e tira as cores dele. Elas
-            ficam guardadas por cômodo, com um retrato das cores de cada ambiente.
-          </p>
-        </div>
-        <a class="botao" href="camera.html">Abrir a câmera</a>
-      </section>
-
-      <section id="catalogo">
-        <h2>Um catálogo com {{total}} cores</h2>
-        <p class="intro">
-          Ele é simulado: variações e erros foram plantados de propósito, para conferir se a análise os
-          encontra. Mova o limite e veja quantas cores sobram.
-        </p>
-        <div class="cartao mapa">
-          <div class="controle">
-            <label for="limite">Limite de diferença (ΔE): <output id="limite-valor">2</output></label>
-            <input type="range" id="limite" min="0" max="18" step="1" value="6" />
-            <div class="numeros">
-              <p><b id="n-irma">{{com_irma_pct}}</b> têm ao menos uma irmã, outra cor abaixo do limite</p>
-              <p><b id="n-sobram">{{sobram_pct}}</b> sobram: podem sair, porque a que fica está abaixo do limite</p>
-            </div>
-            <p class="nota">
-              São contas diferentes. Num par de irmãs, as duas têm irmã, mas só uma sobra. Quem usa a
-              primeira como economia promete mais do que pode entregar.
-            </p>
-          </div>
-          <figure>
-            <div class="tela"><canvas id="pontos" role="img" aria-label="Mapa das cores do catálogo por matiz. As que sobram aparecem como anéis vazios."></canvas><div class="dica" id="dica-mapa" hidden></div></div>
-            <figcaption><span class="chave cheia"></span> fica <span class="chave vazia"></span> sobra. O mapa é visto de cima: dois pontos juntos ainda podem ser um claro e um escuro.</figcaption>
+      <section class="olho" id="olho">
+        <div class="cabine"><div class="quadros" id="quadros" role="group" aria-label="Quatro quadros de cor">
+          <button type="button" disabled aria-label="Quadro 1"></button><button type="button" disabled aria-label="Quadro 2"></button><button type="button" disabled aria-label="Quadro 3"></button><button type="button" disabled aria-label="Quadro 4"></button>
+        </div></div>
+        <div class="pergunta">
+          <h2 id="olho-titulo">Ache a diferente</h2>
+          <p class="estado" id="olho-estado" role="status">Preparando os quadros. Na primeira visita pode levar meio minuto.</p>
+          <div class="passos" id="olho-passos" aria-hidden="true"></div>
+          <figure class="palpite">
+            <div id="olho-curva"></div>
+            <figcaption>Onde o seu limite deve estar. A cada resposta, a curva aperta, e a próxima pergunta é a que mais ensina.</figcaption>
           </figure>
+          <div class="acoes" id="olho-acoes" hidden>
+            <button type="button" class="forte" id="aplicar">Ver o catálogo com o meu olho</button>
+            <button type="button" id="de-novo">Fazer de novo</button>
+          </div>
         </div>
+      </section>
 
+      <section class="largura pintura" id="pintura">
+        <div class="texto">
+          <h2>E se a xícara fosse de outra cor?</h2>
+          <p>Para cada pixel, o Matiz separa a cor do material do brilho da luz. Troca só a primeira, e a sombra e o reflexo continuam onde estavam.</p>
+          <p>Na câmera, isso vale para o seu sofá, a sua parede ou o que você tocar. A foto não sai do aparelho.</p>
+          <a class="botao forte" href="camera.html">Experimentar em casa</a>
+        </div>
+        <div>
+          <div class="quadro-foto"><canvas id="xicara" width="600" height="400" role="img" aria-label="Uma xícara com pires, repintada na cor escolhida"></canvas></div>
+          <div class="latas" id="latas" role="group" aria-label="Cores para experimentar"></div>
+        </div>
+      </section>
+
+      <section class="largura catalogo" id="catalogo">
+        <div class="cabeca">
+          <h2>{{sobram_pct}} do catálogo sobra, e quase não vende</h2>
+          <p>Com limite 2, {{sobram}} cores podem sair, porque cada uma tem uma substituta abaixo dele. Elas guardam <b>{{estoque}} do estoque</b> e fazem <b>{{vendas}} das vendas</b>. O catálogo é simulado: as repetições e os erros foram plantados, para conferir se a análise os encontra.</p>
+        </div>
         <div class="dupla">
-          <figure class="cartao">
-            <h3>Quanto o limite muda a resposta</h3>
-            <p class="sub">Cores do catálogo, por limite de ΔE</p>
+          <figure>
+            <h3>Ter uma irmã não é sobrar</h3>
+            <p class="leve">Num par de irmãs, as duas têm irmã e só uma sai. Confundir as contas quase dobra a promessa de economia.</p>
             <div class="grafico" id="g-limite"></div>
             <details><summary>Ver em tabela</summary><div class="rola" id="t-limite"></div></details>
           </figure>
-          <figure class="cartao">
-            <h3>Se cada pedido fosse conferido</h3>
-            <p class="sub">Tamanho do catálogo a cada cor pedida, com limite 2</p>
+          <figure>
+            <h3>Conferir cada pedido evita o problema</h3>
+            <p class="leve">Tamanho do catálogo a cada cor pedida, com e sem conferir antes de cadastrar, com limite 2.</p>
             <div class="grafico" id="g-acumulo"></div>
             <details><summary>Ver em tabela</summary><div class="rola" id="t-acumulo"></div></details>
           </figure>
         </div>
-
-        <p class="intro fecho">
-          Com limite 2, as {{sobram}} cores que sobram guardam <b>{{estoque}} do estoque</b> e fazem
-          <b>{{vendas}} das vendas</b> simuladas. Em cada grupo de parecidas fica a que mais vende.
-        </p>
+        <div>
+          <h3>Antes da conta, o cadastro</h3>
+          <p class="leve">{{pendentes}} cores estavam com o RGB zerado, e {{n_trocadas}} tinham um nome que não combina, como estas. Foram plantadas {{plantadas}} trocas e encontradas {{achadas}}, sem alarme falso.</p>
+          <ul class="trocadas">{{trocadas}}</ul>
+        </div>
       </section>
 
-      <section id="cadastro">
-        <h2>Primeiro, o cadastro</h2>
-        <p class="intro">
-          Uma cor com RGB errado estraga a conta. Por isso {{fora}} cores saíram antes da medição:
-          {{pendentes}} estavam com o RGB zerado, o preto que aparece quando ninguém preencheu o campo, e
-          {{n_trocadas}} tinham um nome que não combina com a cor, como estas:
-        </p>
-        <ul class="trocadas">{{trocadas}}</ul>
-        <p class="nota">Foram plantadas {{plantadas}} trocas e encontradas {{achadas}}, sem alarme falso.</p>
+      <section class="largura provas" id="provas">
+        <div class="cabeca">
+          <h2>Cada método passou por uma prova</h2>
+          <p>Em todas, a resposta certa era conhecida, e o método escolhido teve que ganhar de um mais simples.</p>
+        </div>
+        <div class="dupla">
+          <figure>
+            <h3>O teste do olho, com {{pessoas}} pessoas simuladas</h3>
+            <p class="leve">Erro típico do limite encontrado. Com {{rodadas}} perguntas escolhidas, o erro é de {{erro_adaptativo}}. Com 24 fixas, ainda é de {{erro_fixo_24}}.</p>
+            <div class="grafico" id="g-teste"></div>
+          </figure>
+          <figure>
+            <h3>A pintura, em {{cenas_pintura}} objetos simulados</h3>
+            <p class="leve">Diferença entre a foto repintada e a foto do objeto pintado de verdade, em objetos claros. Duas fotos iguais já diferem {{ruido}}, só pelo ruído.</p>
+            <ul class="barras">{{barras_pintura}}</ul>
+            <p class="leve">Em objetos escuros a vantagem continua: {{escuro_nosso}}, contra {{escuro_segundo}} do segundo melhor.</p>
+          </figure>
+          <div>
+            <h3>A fórmula</h3>
+            <p>A conversão segue a ISO/CIE 11664-4 e a diferença é o CIEDE2000, da ISO/CIE 11664-6. O código bate com os 34 pares de teste publicados por Sharma, Wu e Dalal.</p>
+            <p>A versão de 1976, uma distância em linha reta, acha {{f76_achados}} dos {{f76_pares}} pares iguais e aponta outros {{f76_a_mais}} que não são.</p>
+          </div>
+          <div>
+            <h3>As cores de um objeto</h3>
+            <p>Em {{cenas}} cenas com sombra e ruído, a paleta acertou quantas cores o objeto tem em {{quantidade}} delas. Com k-means de 4 grupos fixos, acertaria {{quatro_fixos}}.</p>
+            <p>Sob lâmpada quente, o erro de cor é de {{quente_sem}} e cai para {{quente_com}} depois de apontar a câmera para uma folha branca.</p>
+          </div>
+        </div>
       </section>
 
-      <section id="medicao">
-        <h2>Como a medição é feita</h2>
-        <ol class="passos">
-          <li><h3>Do RGB para o CIELAB</h3><p>No RGB, a mesma distância pode ser invisível num verde e gritante num cinza. O CIELAB (ISO/CIE 11664-4) aproxima a distância do que o olho percebe.</p></li>
-          <li><h3>A diferença, com o CIEDE2000</h3><p>A fórmula da ISO/CIE 11664-6 corrige o que o CIELAB ainda erra nos cinzas, nas cores vivas e nos azuis. O código bate com os 34 pares de teste publicados por Sharma, Wu e Dalal.</p></li>
-          <li><h3>Uma representante por grupo</h3><p>Juntar vizinha de vizinha não serve: aqui formaria um grupo de {{cadeia}} cores com diferença de até {{cadeia_max}} entre elas. Em vez disso, toda cor retirada fica abaixo do limite em relação à que a substitui.</p></li>
-        </ol>
-        <div class="dupla textos">
-          <div>
-            <h3>A fórmula complicada vale a pena?</h3>
-            <p>A versão de 1976 é só uma distância em linha reta. Com o mesmo limite 2, ela encontra {{f76_achados}} dos {{f76_pares}} pares que o CIEDE2000 considera iguais e aponta outros {{f76_a_mais}} que ele separa. Trocar de fórmula obriga a rever o limite.</p>
-          </div>
-          <div>
-            <h3>O que esta medição não diz</h3>
-            <p>A norma define a conta, não o limite. O 2 usado aqui é uma convenção e deve ser ajustado a cada processo. E o RGB de um cadastro é uma aproximação: para decidir sobre um material de verdade, a cor precisa ser lida com um espectrofotômetro, na luz em que será vista.</p>
-          </div>
+      <section class="limites">
+        <div class="largura">
+          <h2>O que isto não diz</h2>
+          <ul>
+            <li><h3>A norma não dá o limite</h3><p>Ela define a conta. O 2 é uma convenção, e o número certo depende de quem olha, da luz e do material.</p></li>
+            <li><h3>Tela não é amostra</h3><p>O seu resultado vale para o seu olho, nesta tela. Outra tela daria outro número.</p></li>
+            <li><h3>Câmera não é instrumento</h3><p>Ela ajusta luz e tom sozinha. Antes de comprar tinta, confira com uma amostra na mão.</p></li>
+            <li><h3>As provas são simuladas</h3><p>Medem o método, não um celular específico. Para decidir sobre um material, use um espectrofotômetro.</p></li>
+          </ul>
         </div>
       </section>
     </main>
 
-    <footer>
-      <p>Dados simulados. Nomes, códigos e quantidades foram sorteados e não representam nenhuma empresa.</p>
-      <p><a href="https://github.com/Plee47/matiz">Código no GitHub</a></p>
+    <footer class="largura">
+      <p>Nomes, códigos e quantidades foram sorteados e não representam nenhuma empresa.</p>
+      <p>Foto da xícara: Rachel Michetti, domínio público. <a href="https://github.com/Plee47/matiz">Código no GitHub</a></p>
     </footer>
 
-    <script src="graficos.js" defer></script>
-    <script src="iniciar.js" defer></script>
+    <script type="module" src="js/inicio.js"></script>
   </body>
 </html>
