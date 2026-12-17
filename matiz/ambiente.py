@@ -27,6 +27,8 @@ class Item:
     tons: list[Tom]
     quando: str = ""
     imagem: str = ""
+    ideia: str = ""  # a cor que a pessoa quer pôr no lugar, se experimentou alguma
+    ideia_tom: int = 0  # qual dos tons ela trocaria
 
     @property
     def principal(self) -> Tom:
@@ -37,7 +39,16 @@ class Item:
 class Base:
     itens: list[Item] = field(default_factory=list)
 
-    def guardar(self, ambiente: str, nome: str, tons: list[Tom], quando="", imagem="") -> Item:
+    def guardar(
+        self,
+        ambiente: str,
+        nome: str,
+        tons: list[Tom],
+        quando: str = "",
+        imagem: str = "",
+        ideia: str = "",
+        ideia_tom: int = 0,
+    ) -> Item:
         ambiente = " ".join(ambiente.split())
         if not ambiente:
             raise ValueError("diga em que ambiente guardar")
@@ -49,7 +60,7 @@ class Base:
                 ambiente = existente
         novo = max((i.id for i in self.itens), default=0) + 1
         nome = " ".join(nome.split()) or nomear(hex_para_rgb(tons[0].hex)).capitalize()
-        item = Item(novo, ambiente, nome, list(tons), quando, imagem)
+        item = Item(novo, ambiente, nome, list(tons), quando, imagem, ideia, ideia_tom)
         self.itens.append(item)
         return item
 
