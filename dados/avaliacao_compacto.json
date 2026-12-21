@@ -1,0 +1,13 @@
+{
+ "fotos": 200,
+ "inteiro": {
+  "acerto": 0.504,
+  "ms_por_foto": 97,
+  "megabytes": 12.9
+ },
+ "compacto": {
+  "acerto": 0.45,
+  "ms_por_foto": 82,
+  "megabytes": 3.7
+ }
+}
