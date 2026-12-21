@@ -8,6 +8,10 @@ dependencies = ["numpy>=2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+# Só para treinar e medir o modelo de cena, fora do site.
+medir = ["pillow>=10"]
+treino = ["pillow>=10", "torch>=2", "torchvision", "onnx", "onnxruntime"]
+camera = ["pillow>=10", "mediapipe==0.10.21"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
