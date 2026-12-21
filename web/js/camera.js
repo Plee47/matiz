@@ -532,6 +532,28 @@ function contarMarcadas() {
   $("cena-guardar").textContent = quantas === 1 ? "Guardar 1 coisa" : `Guardar ${quantas} coisas`;
 }
 
+// O ponto de cada coisa mais afastado da borda dela. O nome vai ali: o meio de uma mesa com uma
+// xícara em cima cairia na xícara.
+function pontosDentro(mapa, W, H, quantas) {
+  const longe = new Uint16Array(mapa.length);
+  for (let i = 0; i < mapa.length; i++) {
+    const x = i % W;
+    const cima = i >= W && mapa[i - W] === mapa[i] ? longe[i - W] : 0;
+    const antes = x && mapa[i - 1] === mapa[i] ? longe[i - 1] : 0;
+    longe[i] = Math.min(cima, antes) + 1;
+  }
+  const pontos = Array.from({ length: quantas }, () => [0, 0, 0]);
+  for (let i = mapa.length - 1; i >= 0; i--) {
+    const x = i % W;
+    const baixo = i + W < mapa.length && mapa[i + W] === mapa[i] ? longe[i + W] : 0;
+    const depois = x + 1 < W && mapa[i + 1] === mapa[i] ? longe[i + 1] : 0;
+    longe[i] = Math.min(longe[i], Math.min(baixo, depois) + 1);
+    const ponto = pontos[mapa[i]];
+    if (ponto && longe[i] > ponto[2]) pontos[mapa[i]] = [x, (i - x) / W, longe[i]];
+  }
+  return pontos;
+}
+
 // Sobre a foto: uma linha onde uma coisa encosta na outra e o nome de cada uma.
 function desenharNomes() {
   const [ctx] = preparar(marcas);
@@ -539,18 +561,13 @@ function desenharNomes() {
   const { width: W, height: H } = quadro;
   const { mapa, regioes } = ambiente;
   const linhas = new ImageData(W, H);
-  const centro = regioes.map(() => [0, 0, 0]);
   for (let i = 0; i < mapa.length; i++) {
     const v = mapa[i];
     const x = i % W;
-    if (v < regioes.length) {
-      centro[v][0] += x;
-      centro[v][1] += (i - x) / W;
-      centro[v][2]++;
-    }
     const muda = (x + 1 < W && mapa[i + 1] !== v) || (i + W < mapa.length && mapa[i + W] !== v);
     if (muda) linhas.data.set([255, 255, 255, 235], 4 * i);
   }
+  const pontos = pontosDentro(mapa, W, H, regioes.length);
   const tela = document.createElement("canvas");
   [tela.width, tela.height] = [W, H];
   tela.getContext("2d").putImageData(linhas, 0, 0);
@@ -558,9 +575,9 @@ function desenharNomes() {
   ctx.font = '600 14px "Atkinson Hyperlegible Next", sans-serif';
   ctx.textAlign = "center";
   regioes.forEach((r, i) => {
-    const [somaX, somaY, n] = centro[i];
+    const [px, py, n] = pontos[i];
     if (!n) return;
-    const [x, y] = [dx + (somaX / n) * escala, dy + (somaY / n) * escala];
+    const [x, y] = [dx + px * escala, dy + py * escala];
     const largura = ctx.measureText(r.nome).width + 18;
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
