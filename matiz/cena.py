@@ -86,7 +86,19 @@ def grupo_de(categoria: str) -> int:
 
 # Coisas que se contam uma a uma. Quando o reconhecimento de objetos já achou uma delas, vale o
 # nome dele (Sofá), que diz mais do que o do grupo (Assento).
-AVULSOS = frozenset(GRUPOS.index(g) for g in ("Assento", "Cama", "Veículo", "Planta", "Comida"))
+AVULSOS = frozenset(
+    GRUPOS.index(g) for g in ("Mesa", "Assento", "Cama", "Veículo", "Planta", "Comida")
+)
+# O nome que o reconhecimento de objetos dá e o grupo em que o modelo de cena põe a mesma coisa.
+_NOMES = {
+    "Mesa": "Mesa",
+    "Assento": "Cadeira Sofá Banco",
+    "Cama": "Cama",
+    "Planta": "Planta",
+    "Veículo": "Carro Moto Bicicleta",
+    "Comida": "Banana Maçã Sanduíche Laranja Brócolis Cenoura Pizza Rosquinha Bolo",
+}
+PELO_NOME = {nome: GRUPOS.index(g) for g, nomes in _NOMES.items() for nome in nomes.split()}
 FORA = frozenset((0, GRUPOS.index("Pessoa")))  # não se guarda a cor de "outro" nem de gente
 CERTEZA = 0.5  # abaixo disto a rede está chutando, e o pixel fica sem nome
 MINIMO = 0.02  # parte da foto que uma coisa precisa ocupar para entrar na lista
@@ -118,18 +130,30 @@ def ler(
     imagem: np.ndarray,
     grupos: np.ndarray,
     certeza: np.ndarray,
-    objetos: list[tuple[str, np.ndarray]] = (),
+    objetos: list[tuple] = (),
     minimo: float = MINIMO,
 ) -> list[Regiao]:
     """Tudo o que a foto tem, com as cores de cada coisa, da maior para a menor.
 
-    `grupos` e `certeza` vêm do modelo de cena, um valor por pixel. `objetos` são os recortes que o
-    reconhecimento de objetos já fez, cada um com o seu nome: eles entram na lista como estão, e os
-    pixels deles saem das superfícies, para o quadro não sujar a cor da parede.
+    `grupos` e `certeza` vêm do modelo de cena, um valor por pixel. `objetos` são as coisas que o
+    reconhecimento de objetos achou: o nome, o recorte feito pelo toque e, se houver, a marca em
+    volta (x, y, largura, altura). Elas entram na lista com o nome delas, e os pixels delas saem das
+    superfícies, para o quadro não sujar a cor da parede.
+
+    Quando o modelo de cena conhece aquele tipo de coisa, o contorno é o dele, dentro da marca: o
+    toque no meio de uma mesa acerta a xícara que está em cima.
     """
-    livre = certeza >= CERTEZA
+    seguro = certeza >= CERTEZA
+    livre = seguro
     achadas = []
-    for nome, recorte in objetos:
+    for nome, recorte, *marca in objetos:
+        if marca and nome in PELO_NOME:
+            x, y, w, h = (int(round(v)) for v in marca[0])
+            meu = np.zeros(grupos.shape, bool)
+            meu[max(0, y) : y + h, max(0, x) : x + w] = True
+            meu &= seguro & (grupos == PELO_NOME[nome])
+            if meu.sum() >= 0.2 * w * h:
+                recorte = meu
         if recorte.mean() >= minimo / 4:
             achadas.append((nome, recorte))
         livre = livre & ~recorte
