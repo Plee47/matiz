@@ -1,0 +1,266 @@
+{
+ "fotos": {
+  "teste": 500,
+  "validacao": 500,
+  "treino": 4000
+ },
+ "camera": {
+  "area_com_nome": 0.175,
+  "area_de_objetos": 0.256,
+  "objetos": {
+   "n": 1060,
+   "reconhecidos": 0.556,
+   "coincide": {
+    "n": 1060,
+    "mediana": 0.68,
+    "p90": 0.92
+   },
+   "cor": {
+    "n": 1060,
+    "mediana": 3.23,
+    "p90": 7.68
+   },
+   "cor_no_retangulo": {
+    "n": 589,
+    "mediana": 3.38,
+    "p90": 7.21
+   },
+   "ruido": {
+    "n": 1060,
+    "mediana": 1.88,
+    "p90": 4.76
+   }
+  },
+  "superficies": {
+   "coincide": {
+    "n": 1222,
+    "mediana": 0.19,
+    "p90": 0.64
+   },
+   "cor": {
+    "n": 1092,
+    "mediana": 4.93,
+    "p90": 15.3
+   },
+   "por_grupo": {
+    "Parede": {
+     "coincide": {
+      "n": 172,
+      "mediana": 0.18,
+      "p90": 0.54
+     },
+     "cor": {
+      "n": 150,
+      "mediana": 6.26,
+      "p90": 18.54
+     }
+    },
+    "Piso": {
+     "coincide": {
+      "n": 63,
+      "mediana": 0.25,
+      "p90": 0.74
+     },
+     "cor": {
+      "n": 59,
+      "mediana": 4.6,
+      "p90": 11.9
+     }
+    },
+    "Teto": {
+     "coincide": {
+      "n": 34,
+      "mediana": 0.09,
+      "p90": 0.8
+     },
+     "cor": {
+      "n": 31,
+      "mediana": 3.2,
+      "p90": 12.16
+     }
+    },
+    "Céu": {
+     "coincide": {
+      "n": 142,
+      "mediana": 0.0,
+      "p90": 0.55
+     },
+     "cor": {
+      "n": 92,
+      "mediana": 3.34,
+      "p90": 29.82
+     }
+    },
+    "Prédio": {
+     "coincide": {
+      "n": 91,
+      "mediana": 0.2,
+      "p90": 0.68
+     },
+     "cor": {
+      "n": 87,
+      "mediana": 6.01,
+      "p90": 15.91
+     }
+    },
+    "Árvore": {
+     "coincide": {
+      "n": 131,
+      "mediana": 0.2,
+      "p90": 0.58
+     },
+     "cor": {
+      "n": 123,
+      "mediana": 6.39,
+      "p90": 17.12
+     }
+    },
+    "Grama": {
+     "coincide": {
+      "n": 104,
+      "mediana": 0.13,
+      "p90": 0.58
+     },
+     "cor": {
+      "n": 94,
+      "mediana": 3.62,
+      "p90": 14.56
+     }
+    },
+    "Rua": {
+     "coincide": {
+      "n": 105,
+      "mediana": 0.19,
+      "p90": 0.61
+     },
+     "cor": {
+      "n": 99,
+      "mediana": 4.59,
+      "p90": 12.06
+     }
+    },
+    "Terra": {
+     "coincide": {
+      "n": 53,
+      "mediana": 0.14,
+      "p90": 0.56
+     },
+     "cor": {
+      "n": 52,
+      "mediana": 4.27,
+      "p90": 15.12
+     }
+    },
+    "Pedra": {
+     "coincide": {
+      "n": 23,
+      "mediana": 0.41,
+      "p90": 0.76
+     },
+     "cor": {
+      "n": 23,
+      "mediana": 3.68,
+      "p90": 11.92
+     }
+    },
+    "Água": {
+     "coincide": {
+      "n": 35,
+      "mediana": 0.23,
+      "p90": 0.7
+     },
+     "cor": {
+      "n": 28,
+      "mediana": 3.15,
+      "p90": 8.99
+     }
+    },
+    "Cortina": {
+     "coincide": {
+      "n": 23,
+      "mediana": 0.39,
+      "p90": 0.76
+     },
+     "cor": {
+      "n": 21,
+      "mediana": 3.9,
+      "p90": 7.91
+     }
+    },
+    "Janela": {
+     "coincide": {
+      "n": 28,
+      "mediana": 0.21,
+      "p90": 0.58
+     },
+     "cor": {
+      "n": 27,
+      "mediana": 5.54,
+      "p90": 16.67
+     }
+    },
+    "Porta": {
+     "coincide": {
+      "n": 25,
+      "mediana": 0.5,
+      "p90": 0.88
+     },
+     "cor": {
+      "n": 24,
+      "mediana": 4.19,
+      "p90": 9.6
+     }
+    },
+    "Tapete": {
+     "coincide": {
+      "n": 19,
+      "mediana": 0.36,
+      "p90": 0.6
+     },
+     "cor": {
+      "n": 19,
+      "mediana": 1.96,
+      "p90": 11.96
+     }
+    },
+    "Mesa": {
+     "coincide": {
+      "n": 87,
+      "mediana": 0.22,
+      "p90": 0.61
+     },
+     "cor": {
+      "n": 86,
+      "mediana": 5.89,
+      "p90": 15.7
+     }
+    },
+    "Armário": {
+     "coincide": {
+      "n": 33,
+      "mediana": 0.35,
+      "p90": 0.76
+     },
+     "cor": {
+      "n": 32,
+      "mediana": 3.62,
+      "p90": 12.13
+     }
+    },
+    "Cerca": {
+     "coincide": {
+      "n": 33,
+      "mediana": 0.11,
+      "p90": 0.38
+     },
+     "cor": {
+      "n": 27,
+      "mediana": 6.49,
+      "p90": 11.44
+     }
+    }
+   }
+  }
+ },
+ "modelos": {}
+}
