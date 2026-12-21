@@ -94,3 +94,43 @@ def test_nao_atende_o_que_nao_e_pedido(pedir):
 
 def test_porcentos_somam_cem():
     assert sum(porcentos({"a": 1 / 3, "b": 1 / 3, "c": 1 / 3}).values()) == 100
+
+
+def cena():
+    """Parede clara em cima, piso escuro embaixo, lidos por um modelo que viu a foto pela metade."""
+    imagem = np.full((40, 60, 4), 255, np.uint8)
+    imagem[:24, :, :3] = [230, 225, 210]
+    imagem[24:, :, :3] = [90, 60, 40]
+    imagem[10:20, 20:40, :3] = [176, 48, 40]
+    grupo = np.full((20, 30), 1, np.uint8)
+    grupo[12:] = 2
+    quadro = np.zeros((40, 60), np.uint8)
+    quadro[10:20, 20:40] = 1
+    return imagem, grupo, np.full((20, 30), 230, np.uint8), quadro
+
+
+def test_le_o_ambiente_e_guarda_tudo(pedir):
+    imagem, grupo, certeza, quadro = cena()
+    pedido = (imagem.tobytes(), 60, 40, grupo.tobytes(), certeza.tobytes(), 30, 20)
+    lida = pedir("cena", *pedido, json.dumps(["Quadro"]), quadro.tobytes())
+    assert [r["nome"] for r in lida["regioes"]] == ["Parede", "Piso", "Quadro"]
+    assert lida["regioes"][0]["tons"][0]["hex"] == "#e6e1d2"
+    mapa = np.frombuffer(pedir("cena_mapa"), np.uint8).reshape(40, 60)
+    assert mapa[0, 0] == 0 and mapa[39, 0] == 1 and mapa[15, 30] == 2
+    itens = [
+        {"qual": 0, "nome": "", "imagem": ""},
+        {"qual": 2, "nome": "Quadro da sala", "imagem": ""},
+    ]
+    casa = pedir("cena_guardar", "Sala", json.dumps(itens))
+    assert casa["quantas"] == 2
+    assert [i["nome"] for i in casa["ambientes"][0]["itens"]] == ["Parede", "Quadro da sala"]
+
+
+def test_abre_uma_coisa_do_ambiente_para_pintar(pedir):
+    imagem, grupo, certeza, _ = cena()
+    pedir("cena", imagem.tobytes(), 60, 40, grupo.tobytes(), certeza.tobytes(), 30, 20, "[]", b"")
+    medida = pedir("cena_abrir", 1)
+    assert medida["tons"][0]["hex"] == "#5a3c28"
+    pintada = np.frombuffer(pedir("pintar", 0, "#2f7d8f"), np.uint8).reshape(40, 60, 4)
+    assert pintada[39, 0, :3].tolist() != [90, 60, 40]
+    assert pintada[0, 0, :3].tolist() == [230, 225, 210]

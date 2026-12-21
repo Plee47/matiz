@@ -12,6 +12,8 @@ import numpy as np
 
 from matiz.ambiente import Base, Item, resumir
 from matiz.catalogo import lab_de, ler
+from matiz.cena import Regiao, ampliar
+from matiz.cena import ler as ler_cena
 from matiz.cie import hex_para_rgb, rgb_para_hex, rgb_para_lab
 from matiz.combinar import sugerir
 from matiz.deltae import delta_e_2000
@@ -50,6 +52,7 @@ class Ponte:
         self.tons: list[Tom] = []
         self.imagem = self.dentro = None
         self.tinta: dict[int, np.ndarray] = {}
+        self.regioes: list[Regiao] = []
 
     # Teste do olho
 
@@ -115,10 +118,7 @@ class Ponte:
 
         Com a posição do toque, `tom` é a cor que estava debaixo do dedo.
         """
-        imagem = np.frombuffer(rgba, np.uint8).reshape(altura, largura, 4)[..., :3]
-        if not np.allclose(self.ganhos, 1):
-            imagem = np.rint(equilibrar(imagem, self.ganhos)).astype(np.uint8)
-        self.imagem, self.tinta = imagem, {}
+        imagem = self._foto(rgba, largura, altura)
         self.dentro = np.frombuffer(dentro, np.uint8).reshape(altura, largura) > 0
         rgb = imagem[self.dentro]
         if ponto:
@@ -126,17 +126,23 @@ class Ponte:
             self.tons = [Tom(rgb_para_hex(np.rint(np.median(rgb, axis=0))), 1.0)]
         else:
             self.tons = extrair(rgb)
-        principal = self.tons[0].hex
-        parecidas = self.base.parecidas(principal)
+        return self._medida(0 if x is None else self._tom_em(int(x), int(y)))
+
+    def _foto(self, rgba, largura: int, altura: int) -> np.ndarray:
+        """A foto como será medida: com a luz ajustada pela folha, se houver ajuste."""
+        imagem = np.frombuffer(rgba, np.uint8).reshape(int(altura), int(largura), 4)[..., :3]
+        if not np.allclose(self.ganhos, 1):
+            imagem = np.rint(equilibrar(imagem, self.ganhos)).astype(np.uint8)
+        self.imagem, self.tinta = imagem, {}
+        return imagem
+
+    def _medida(self, tom: int) -> dict:
+        parecidas = self.base.parecidas(self.tons[0].hex)
         ja = None
         if parecidas:
             item, d = parecidas[0]
             ja = {"nome": item.nome, "ambiente": item.ambiente, "delta": d}
-        return {
-            "tons": [_tom(t) for t in self.tons],
-            "tom": 0 if x is None else self._tom_em(int(x), int(y)),
-            "parecida": ja,
-        }
+        return {"tons": [_tom(t) for t in self.tons], "tom": tom, "parecida": ja}
 
     def _tom_em(self, x: int, y: int, raio: int = 3) -> int:
         perto = self.imagem[max(0, y - raio) : y + raio + 1, max(0, x - raio) : x + raio + 1]
@@ -166,6 +172,71 @@ class Ponte:
             imagem = repintar(imagem, self.tinta[qual], de, hex_para_rgb(cor))
         cheia = np.full((*imagem.shape[:2], 1), 255, np.uint8)
         return np.concatenate([imagem, cheia], axis=2).tobytes()
+
+    # Ambiente inteiro
+
+    def cena(
+        self,
+        rgba,
+        largura: int,
+        altura: int,
+        grupo,
+        certeza,
+        l2: int,
+        a2: int,
+        nomes: str,
+        recortes,
+    ) -> dict:
+        """Lê a foto inteira: cada coisa que aparece nela, com o nome e as cores.
+
+        `grupo` e `certeza` são os mapas do modelo de cena, no tamanho em que ele viu a foto.
+        `recortes` traz, um depois do outro, os objetos que o reconhecimento já recortou.
+        """
+        imagem = self._foto(rgba, largura, altura)
+        formato = imagem.shape[:2]
+        grupos, certezas = (
+            ampliar(np.frombuffer(m, np.uint8).reshape(int(a2), int(l2)), *formato)
+            for m in (grupo, certeza)
+        )
+        nomes = json.loads(nomes)
+        dentro = np.frombuffer(recortes, np.uint8).reshape(len(nomes), *formato) > 0
+        lidas = ler_cena(imagem, grupos, certezas / 255, list(zip(nomes, dentro, strict=True)))
+        self.regioes = [r for r in lidas if r.tons][:250]
+        return {
+            "regioes": [
+                {
+                    "nome": r.nome,
+                    "parte": r.parte,
+                    "caixa": r.caixa,
+                    "tons": [_tom(t) for t in r.tons],
+                }
+                for r in self.regioes
+            ]
+        }
+
+    def cena_mapa(self) -> bytes:
+        """De qual coisa da lista é cada pixel. 255 quer dizer nenhuma."""
+        mapa = np.full(self.imagem.shape[:2], 255, np.uint8)
+        for i, r in enumerate(self.regioes):
+            mapa[r.onde] = i
+        return mapa.tobytes()
+
+    def cena_abrir(self, qual: int) -> dict:
+        """Passa uma coisa da lista para o painel de medida, onde dá para experimentar outra cor."""
+        regiao = self.regioes[int(qual)]
+        self.dentro, self.tons, self.tinta = regiao.onde, regiao.tons, {}
+        return self._medida(0)
+
+    def cena_guardar(self, ambiente: str, itens: str) -> dict:
+        """Guarda de uma vez as coisas escolhidas. Cada item diz qual é, o nome e o retrato."""
+        hoje = date.today().isoformat()
+        itens = json.loads(itens)
+        for item in itens:
+            regiao = self.regioes[int(item["qual"])]
+            self.base.guardar(
+                ambiente, item["nome"] or regiao.nome, regiao.tons, hoje, item["imagem"]
+            )
+        return self._casa() | {"quantas": len(itens)}
 
     # Base por cômodo
 
