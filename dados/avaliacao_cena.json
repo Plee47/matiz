@@ -262,5 +262,898 @@
    }
   }
  },
- "modelos": {}
+ "modelos": {
+  "posicao": {
+   "nome": "O grupo mais comum em cada posição",
+   "acerto": 0.021,
+   "pixels_certos": 0.169,
+   "area_com_nome": 0.106,
+   "por_grupo": {
+    "Outro": 0.145,
+    "Parede": 0.077,
+    "Piso": 0.0,
+    "Teto": 0.0,
+    "Céu": 0.181,
+    "Prédio": 0.0,
+    "Árvore": 0.0,
+    "Grama": 0.026,
+    "Rua": 0.125,
+    "Terra": 0.0,
+    "Pedra": 0.0,
+    "Neve": 0.0,
+    "Água": 0.0,
+    "Cortina": 0.0,
+    "Janela": 0.0,
+    "Porta": 0.0,
+    "Tapete": 0.0,
+    "Mesa": 0.0,
+    "Armário": 0.0,
+    "Tecido": 0.0,
+    "Assento": 0.0,
+    "Cama": 0.0,
+    "Pessoa": 0.0,
+    "Veículo": 0.0,
+    "Planta": 0.0,
+    "Comida": 0.0,
+    "Cerca": 0.0
+   },
+   "superficies": {
+    "coincide": {
+     "n": 1222,
+     "mediana": 0.0,
+     "p90": 0.43
+    },
+    "cor": {
+     "n": 523,
+     "mediana": 4.12,
+     "p90": 11.97
+    },
+    "por_grupo": {
+     "Parede": {
+      "coincide": {
+       "n": 172,
+       "mediana": 0.1,
+       "p90": 0.21
+      },
+      "cor": {
+       "n": 172,
+       "mediana": 6.14,
+       "p90": 14.7
+      }
+     },
+     "Céu": {
+      "coincide": {
+       "n": 142,
+       "mediana": 0.44,
+       "p90": 0.73
+      },
+      "cor": {
+       "n": 142,
+       "mediana": 1.9,
+       "p90": 6.6
+      }
+     },
+     "Grama": {
+      "coincide": {
+       "n": 104,
+       "mediana": 0.03,
+       "p90": 0.06
+      },
+      "cor": {
+       "n": 104,
+       "mediana": 5.72,
+       "p90": 15.64
+      }
+     },
+     "Rua": {
+      "coincide": {
+       "n": 105,
+       "mediana": 0.39,
+       "p90": 0.67
+      },
+      "cor": {
+       "n": 105,
+       "mediana": 3.88,
+       "p90": 9.87
+      }
+     }
+    }
+   }
+  },
+  "so-o-fim": {
+   "nome": "Só o fim da rede treinado",
+   "acerto": 0.485,
+   "pixels_certos": 0.744,
+   "area_com_nome": 0.633,
+   "por_grupo": {
+    "Outro": 0.544,
+    "Parede": 0.522,
+    "Piso": 0.345,
+    "Teto": 0.495,
+    "Céu": 0.857,
+    "Prédio": 0.5,
+    "Árvore": 0.66,
+    "Grama": 0.627,
+    "Rua": 0.661,
+    "Terra": 0.343,
+    "Pedra": 0.227,
+    "Neve": 0.792,
+    "Água": 0.78,
+    "Cortina": 0.187,
+    "Janela": 0.346,
+    "Porta": 0.089,
+    "Tapete": 0.388,
+    "Mesa": 0.526,
+    "Armário": 0.312,
+    "Tecido": 0.06,
+    "Assento": 0.428,
+    "Cama": 0.511,
+    "Pessoa": 0.777,
+    "Veículo": 0.705,
+    "Planta": 0.409,
+    "Comida": 0.625,
+    "Cerca": 0.382
+   },
+   "superficies": {
+    "coincide": {
+     "n": 1222,
+     "mediana": 0.57,
+     "p90": 0.9
+    },
+    "cor": {
+     "n": 1142,
+     "mediana": 2.36,
+     "p90": 7.76
+    },
+    "por_grupo": {
+     "Parede": {
+      "coincide": {
+       "n": 172,
+       "mediana": 0.5,
+       "p90": 0.77
+      },
+      "cor": {
+       "n": 165,
+       "mediana": 2.43,
+       "p90": 7.5
+      }
+     },
+     "Piso": {
+      "coincide": {
+       "n": 63,
+       "mediana": 0.44,
+       "p90": 0.74
+      },
+      "cor": {
+       "n": 56,
+       "mediana": 2.43,
+       "p90": 7.36
+      }
+     },
+     "Teto": {
+      "coincide": {
+       "n": 34,
+       "mediana": 0.55,
+       "p90": 0.83
+      },
+      "cor": {
+       "n": 26,
+       "mediana": 3.12,
+       "p90": 6.27
+      }
+     },
+     "Céu": {
+      "coincide": {
+       "n": 142,
+       "mediana": 0.89,
+       "p90": 0.97
+      },
+      "cor": {
+       "n": 142,
+       "mediana": 0.51,
+       "p90": 2.82
+      }
+     },
+     "Prédio": {
+      "coincide": {
+       "n": 91,
+       "mediana": 0.53,
+       "p90": 0.86
+      },
+      "cor": {
+       "n": 87,
+       "mediana": 3.73,
+       "p90": 7.49
+      }
+     },
+     "Árvore": {
+      "coincide": {
+       "n": 131,
+       "mediana": 0.7,
+       "p90": 0.88
+      },
+      "cor": {
+       "n": 130,
+       "mediana": 3.48,
+       "p90": 7.54
+      }
+     },
+     "Grama": {
+      "coincide": {
+       "n": 104,
+       "mediana": 0.59,
+       "p90": 0.9
+      },
+      "cor": {
+       "n": 101,
+       "mediana": 1.53,
+       "p90": 7.44
+      }
+     },
+     "Rua": {
+      "coincide": {
+       "n": 105,
+       "mediana": 0.71,
+       "p90": 0.92
+      },
+      "cor": {
+       "n": 99,
+       "mediana": 1.4,
+       "p90": 4.45
+      }
+     },
+     "Terra": {
+      "coincide": {
+       "n": 53,
+       "mediana": 0.34,
+       "p90": 0.82
+      },
+      "cor": {
+       "n": 46,
+       "mediana": 3.5,
+       "p90": 9.8
+      }
+     },
+     "Pedra": {
+      "coincide": {
+       "n": 23,
+       "mediana": 0.16,
+       "p90": 0.71
+      },
+      "cor": {
+       "n": 20,
+       "mediana": 4.39,
+       "p90": 10.91
+      }
+     },
+     "Água": {
+      "coincide": {
+       "n": 35,
+       "mediana": 0.7,
+       "p90": 0.98
+      },
+      "cor": {
+       "n": 33,
+       "mediana": 2.7,
+       "p90": 9.15
+      }
+     },
+     "Cortina": {
+      "coincide": {
+       "n": 23,
+       "mediana": 0.17,
+       "p90": 0.62
+      },
+      "cor": {
+       "n": 19,
+       "mediana": 5.4,
+       "p90": 7.51
+      }
+     },
+     "Janela": {
+      "coincide": {
+       "n": 28,
+       "mediana": 0.33,
+       "p90": 0.75
+      },
+      "cor": {
+       "n": 24,
+       "mediana": 3.79,
+       "p90": 7.15
+      }
+     },
+     "Porta": {
+      "coincide": {
+       "n": 25,
+       "mediana": 0.01,
+       "p90": 0.22
+      },
+      "cor": {
+       "n": 17,
+       "mediana": 4.57,
+       "p90": 34.97
+      }
+     },
+     "Tapete": {
+      "coincide": {
+       "n": 19,
+       "mediana": 0.37,
+       "p90": 0.82
+      },
+      "cor": {
+       "n": 15,
+       "mediana": 1.45,
+       "p90": 8.01
+      }
+     },
+     "Mesa": {
+      "coincide": {
+       "n": 87,
+       "mediana": 0.47,
+       "p90": 0.79
+      },
+      "cor": {
+       "n": 84,
+       "mediana": 3.46,
+       "p90": 9.66
+      }
+     },
+     "Armário": {
+      "coincide": {
+       "n": 33,
+       "mediana": 0.21,
+       "p90": 0.69
+      },
+      "cor": {
+       "n": 31,
+       "mediana": 2.93,
+       "p90": 10.48
+      }
+     },
+     "Cerca": {
+      "coincide": {
+       "n": 33,
+       "mediana": 0.2,
+       "p90": 0.72
+      },
+      "cor": {
+       "n": 31,
+       "mediana": 4.93,
+       "p90": 11.21
+      }
+     }
+    }
+   }
+  },
+  "leve": {
+   "nome": "Rede leve inteira",
+   "acerto": 0.52,
+   "pixels_certos": 0.763,
+   "area_com_nome": 0.651,
+   "por_grupo": {
+    "Outro": 0.529,
+    "Parede": 0.565,
+    "Piso": 0.341,
+    "Teto": 0.551,
+    "Céu": 0.891,
+    "Prédio": 0.552,
+    "Árvore": 0.696,
+    "Grama": 0.73,
+    "Rua": 0.681,
+    "Terra": 0.474,
+    "Pedra": 0.316,
+    "Neve": 0.768,
+    "Água": 0.816,
+    "Cortina": 0.394,
+    "Janela": 0.359,
+    "Porta": 0.136,
+    "Tapete": 0.454,
+    "Mesa": 0.499,
+    "Armário": 0.38,
+    "Tecido": 0.252,
+    "Assento": 0.402,
+    "Cama": 0.542,
+    "Pessoa": 0.766,
+    "Veículo": 0.669,
+    "Planta": 0.238,
+    "Comida": 0.615,
+    "Cerca": 0.434
+   },
+   "superficies": {
+    "coincide": {
+     "n": 1222,
+     "mediana": 0.63,
+     "p90": 0.92
+    },
+    "cor": {
+     "n": 1136,
+     "mediana": 2.28,
+     "p90": 7.47
+    },
+    "por_grupo": {
+     "Parede": {
+      "coincide": {
+       "n": 172,
+       "mediana": 0.58,
+       "p90": 0.84
+      },
+      "cor": {
+       "n": 163,
+       "mediana": 2.65,
+       "p90": 8.66
+      }
+     },
+     "Piso": {
+      "coincide": {
+       "n": 63,
+       "mediana": 0.41,
+       "p90": 0.75
+      },
+      "cor": {
+       "n": 53,
+       "mediana": 2.18,
+       "p90": 7.98
+      }
+     },
+     "Teto": {
+      "coincide": {
+       "n": 34,
+       "mediana": 0.64,
+       "p90": 0.89
+      },
+      "cor": {
+       "n": 29,
+       "mediana": 2.21,
+       "p90": 6.28
+      }
+     },
+     "Céu": {
+      "coincide": {
+       "n": 142,
+       "mediana": 0.91,
+       "p90": 0.98
+      },
+      "cor": {
+       "n": 142,
+       "mediana": 0.53,
+       "p90": 2.08
+      }
+     },
+     "Prédio": {
+      "coincide": {
+       "n": 91,
+       "mediana": 0.56,
+       "p90": 0.9
+      },
+      "cor": {
+       "n": 87,
+       "mediana": 3.57,
+       "p90": 9.58
+      }
+     },
+     "Árvore": {
+      "coincide": {
+       "n": 131,
+       "mediana": 0.72,
+       "p90": 0.9
+      },
+      "cor": {
+       "n": 128,
+       "mediana": 3.2,
+       "p90": 7.35
+      }
+     },
+     "Grama": {
+      "coincide": {
+       "n": 104,
+       "mediana": 0.77,
+       "p90": 0.94
+      },
+      "cor": {
+       "n": 101,
+       "mediana": 1.17,
+       "p90": 5.73
+      }
+     },
+     "Rua": {
+      "coincide": {
+       "n": 105,
+       "mediana": 0.74,
+       "p90": 0.92
+      },
+      "cor": {
+       "n": 99,
+       "mediana": 2.06,
+       "p90": 6.0
+      }
+     },
+     "Terra": {
+      "coincide": {
+       "n": 53,
+       "mediana": 0.54,
+       "p90": 0.87
+      },
+      "cor": {
+       "n": 48,
+       "mediana": 2.45,
+       "p90": 9.33
+      }
+     },
+     "Pedra": {
+      "coincide": {
+       "n": 23,
+       "mediana": 0.29,
+       "p90": 0.77
+      },
+      "cor": {
+       "n": 19,
+       "mediana": 3.32,
+       "p90": 6.91
+      }
+     },
+     "Água": {
+      "coincide": {
+       "n": 35,
+       "mediana": 0.8,
+       "p90": 0.98
+      },
+      "cor": {
+       "n": 33,
+       "mediana": 1.58,
+       "p90": 6.09
+      }
+     },
+     "Cortina": {
+      "coincide": {
+       "n": 23,
+       "mediana": 0.44,
+       "p90": 0.68
+      },
+      "cor": {
+       "n": 17,
+       "mediana": 3.02,
+       "p90": 7.21
+      }
+     },
+     "Janela": {
+      "coincide": {
+       "n": 28,
+       "mediana": 0.37,
+       "p90": 0.73
+      },
+      "cor": {
+       "n": 22,
+       "mediana": 4.53,
+       "p90": 8.76
+      }
+     },
+     "Porta": {
+      "coincide": {
+       "n": 25,
+       "mediana": 0.03,
+       "p90": 0.4
+      },
+      "cor": {
+       "n": 21,
+       "mediana": 7.14,
+       "p90": 24.41
+      }
+     },
+     "Tapete": {
+      "coincide": {
+       "n": 19,
+       "mediana": 0.49,
+       "p90": 0.82
+      },
+      "cor": {
+       "n": 17,
+       "mediana": 1.76,
+       "p90": 5.59
+      }
+     },
+     "Mesa": {
+      "coincide": {
+       "n": 87,
+       "mediana": 0.44,
+       "p90": 0.81
+      },
+      "cor": {
+       "n": 82,
+       "mediana": 3.33,
+       "p90": 8.72
+      }
+     },
+     "Armário": {
+      "coincide": {
+       "n": 33,
+       "mediana": 0.3,
+       "p90": 0.71
+      },
+      "cor": {
+       "n": 30,
+       "mediana": 3.64,
+       "p90": 10.1
+      }
+     },
+     "Cerca": {
+      "coincide": {
+       "n": 33,
+       "mediana": 0.29,
+       "p90": 0.82
+      },
+      "cor": {
+       "n": 27,
+       "mediana": 4.34,
+       "p90": 8.51
+      }
+     }
+    }
+   }
+  },
+  "maior": {
+   "nome": "Rede maior inteira",
+   "acerto": 0.5,
+   "pixels_certos": 0.758,
+   "area_com_nome": 0.647,
+   "por_grupo": {
+    "Outro": 0.548,
+    "Parede": 0.562,
+    "Piso": 0.328,
+    "Teto": 0.529,
+    "Céu": 0.877,
+    "Prédio": 0.559,
+    "Árvore": 0.687,
+    "Grama": 0.71,
+    "Rua": 0.654,
+    "Terra": 0.448,
+    "Pedra": 0.229,
+    "Neve": 0.732,
+    "Água": 0.784,
+    "Cortina": 0.412,
+    "Janela": 0.294,
+    "Porta": 0.091,
+    "Tapete": 0.507,
+    "Mesa": 0.513,
+    "Armário": 0.35,
+    "Tecido": 0.203,
+    "Assento": 0.355,
+    "Cama": 0.425,
+    "Pessoa": 0.752,
+    "Veículo": 0.64,
+    "Planta": 0.218,
+    "Comida": 0.658,
+    "Cerca": 0.427
+   },
+   "superficies": {
+    "coincide": {
+     "n": 1222,
+     "mediana": 0.62,
+     "p90": 0.92
+    },
+    "cor": {
+     "n": 1126,
+     "mediana": 2.15,
+     "p90": 7.49
+    },
+    "por_grupo": {
+     "Parede": {
+      "coincide": {
+       "n": 172,
+       "mediana": 0.55,
+       "p90": 0.84
+      },
+      "cor": {
+       "n": 162,
+       "mediana": 2.36,
+       "p90": 7.58
+      }
+     },
+     "Piso": {
+      "coincide": {
+       "n": 63,
+       "mediana": 0.32,
+       "p90": 0.8
+      },
+      "cor": {
+       "n": 52,
+       "mediana": 2.09,
+       "p90": 9.49
+      }
+     },
+     "Teto": {
+      "coincide": {
+       "n": 34,
+       "mediana": 0.62,
+       "p90": 0.87
+      },
+      "cor": {
+       "n": 30,
+       "mediana": 2.23,
+       "p90": 8.59
+      }
+     },
+     "Céu": {
+      "coincide": {
+       "n": 142,
+       "mediana": 0.9,
+       "p90": 0.97
+      },
+      "cor": {
+       "n": 142,
+       "mediana": 0.51,
+       "p90": 1.91
+      }
+     },
+     "Prédio": {
+      "coincide": {
+       "n": 91,
+       "mediana": 0.57,
+       "p90": 0.86
+      },
+      "cor": {
+       "n": 82,
+       "mediana": 3.71,
+       "p90": 8.05
+      }
+     },
+     "Árvore": {
+      "coincide": {
+       "n": 131,
+       "mediana": 0.71,
+       "p90": 0.91
+      },
+      "cor": {
+       "n": 129,
+       "mediana": 3.02,
+       "p90": 7.0
+      }
+     },
+     "Grama": {
+      "coincide": {
+       "n": 104,
+       "mediana": 0.73,
+       "p90": 0.94
+      },
+      "cor": {
+       "n": 99,
+       "mediana": 1.24,
+       "p90": 5.32
+      }
+     },
+     "Rua": {
+      "coincide": {
+       "n": 105,
+       "mediana": 0.73,
+       "p90": 0.93
+      },
+      "cor": {
+       "n": 100,
+       "mediana": 1.91,
+       "p90": 5.33
+      }
+     },
+     "Terra": {
+      "coincide": {
+       "n": 53,
+       "mediana": 0.46,
+       "p90": 0.87
+      },
+      "cor": {
+       "n": 47,
+       "mediana": 2.96,
+       "p90": 9.96
+      }
+     },
+     "Pedra": {
+      "coincide": {
+       "n": 23,
+       "mediana": 0.14,
+       "p90": 0.78
+      },
+      "cor": {
+       "n": 19,
+       "mediana": 4.26,
+       "p90": 7.84
+      }
+     },
+     "Água": {
+      "coincide": {
+       "n": 35,
+       "mediana": 0.75,
+       "p90": 0.98
+      },
+      "cor": {
+       "n": 32,
+       "mediana": 2.07,
+       "p90": 5.7
+      }
+     },
+     "Cortina": {
+      "coincide": {
+       "n": 23,
+       "mediana": 0.41,
+       "p90": 0.74
+      },
+      "cor": {
+       "n": 21,
+       "mediana": 2.65,
+       "p90": 9.34
+      }
+     },
+     "Janela": {
+      "coincide": {
+       "n": 28,
+       "mediana": 0.23,
+       "p90": 0.73
+      },
+      "cor": {
+       "n": 20,
+       "mediana": 5.71,
+       "p90": 11.22
+      }
+     },
+     "Porta": {
+      "coincide": {
+       "n": 25,
+       "mediana": 0.06,
+       "p90": 0.3
+      },
+      "cor": {
+       "n": 20,
+       "mediana": 5.86,
+       "p90": 10.64
+      }
+     },
+     "Tapete": {
+      "coincide": {
+       "n": 19,
+       "mediana": 0.47,
+       "p90": 0.82
+      },
+      "cor": {
+       "n": 15,
+       "mediana": 1.83,
+       "p90": 5.24
+      }
+     },
+     "Mesa": {
+      "coincide": {
+       "n": 87,
+       "mediana": 0.45,
+       "p90": 0.78
+      },
+      "cor": {
+       "n": 82,
+       "mediana": 3.0,
+       "p90": 10.47
+      }
+     },
+     "Armário": {
+      "coincide": {
+       "n": 33,
+       "mediana": 0.3,
+       "p90": 0.74
+      },
+      "cor": {
+       "n": 30,
+       "mediana": 3.75,
+       "p90": 8.93
+      }
+     },
+     "Cerca": {
+      "coincide": {
+       "n": 33,
+       "mediana": 0.23,
+       "p90": 0.79
+      },
+      "cor": {
+       "n": 27,
+       "mediana": 4.21,
+       "p90": 8.76
+      }
+     }
+    }
+   }
+  }
+ }
 }
