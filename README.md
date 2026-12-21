@@ -133,7 +133,8 @@ JavaScript desenha, abre a câmera e faz os pedidos.
 
 As imagens não saem do aparelho, e as cores guardadas ficam só no navegador. O site baixa de fora as
 fontes, o Python e os modelos de visão: uns 20 MB na primeira visita. Depois, abre sem internet. O
-modo Ambiente baixa mais uns 25 MB, só quando é usado pela primeira vez.
+modo Ambiente baixa mais uns 25 MB, só quando é usado. Para ele funcionar sem internet, precisa ter
+sido usado uma vez depois da primeira visita.
 
 ## Usar com o seu catálogo
 
