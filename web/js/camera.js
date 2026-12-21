@@ -1,7 +1,8 @@
 // A câmera. Tocar congela a imagem: a partir daí nada tem pressa, e os toques dados antes de tudo
 // carregar são atendidos quando a parte que falta chegar.
 
-import { abrirCasa, guardar, nomesDosAmbientes } from "./casa.js";
+import { abrirCasa, guardar, guardarVarias, nomesDosAmbientes } from "./casa.js";
+import { carregarCena, cenaPronta, lerCena } from "./cena.js";
 import { pedir, pronto } from "./python.js";
 import { $, limpar, numero, preparar } from "./util.js";
 import { carregarVisao, objetoEm, recortar, reconhecer, visaoPronta } from "./visao.js";
@@ -18,6 +19,7 @@ let modo = "objeto";
 let lado = "environment";
 let achados = [];
 let captura = null; // a medida que está no painel
+let ambiente = null; // o que a leitura do ambiente achou na foto: as coisas e o mapa delas
 let pintadas = 0;
 let medidas = 0; // conta as capturas, para ignorar respostas que chegam tarde
 let ultimoLugar = "";
@@ -56,16 +58,16 @@ function orientar() {
   const dicas = {
     ponto: "Toque em qualquer ponto para pegar a cor dele.",
     objeto: "Toque num objeto.",
-    cena: "Tire a foto para ver as cores de tudo.",
+    cena: "Tire a foto para ler tudo o que há no ambiente.",
   };
   recado(dicas[modo]);
 }
 
 function fecharMedida() {
   medidas++;
-  captura = null;
-  document.body.classList.remove("medindo");
-  $("comparar").hidden = $("somar").hidden = true;
+  captura = ambiente = null;
+  document.body.classList.remove("medindo", "lendo");
+  $("comparar").hidden = $("somar").hidden = $("para-lista").hidden = true;
   esperarParte(false);
 }
 
@@ -164,10 +166,14 @@ async function tocar(evento) {
     if (!copiarVideo()) return recado("A imagem ainda não chegou. Espere um instante.");
     const ponto = noQuadro(evento);
     congelar();
-    return medir(ponto);
+    return modo === "cena" ? lerAmbiente() : medir(ponto);
   }
   const ponto = noQuadro(evento);
-  if (ponto) medir(ponto, somando ? captura : null);
+  if (!ponto) return;
+  if (!ambiente) return medir(ponto, somando ? captura : null);
+  // Com o ambiente lido, o toque escolhe uma das coisas da lista.
+  const qual = ambiente.mapa[Math.floor(ponto[1]) * quadro.width + Math.floor(ponto[0])];
+  if (!captura && qual < ambiente.regioes.length) abrirRegiao(qual);
 }
 
 async function disparar() {
@@ -175,6 +181,7 @@ async function disparar() {
   congelar();
   const centro = [quadro.width / 2, quadro.height / 2];
   if (modo === "objeto") return procurar();
+  if (modo === "cena") return lerAmbiente();
   medir(centro);
 }
 
@@ -201,7 +208,7 @@ async function esperarVisao() {
     return true;
   } catch (erro) {
     console.error(erro);
-    recado("Não consegui carregar o reconhecimento de objetos. Use o modo Ponto ou Cena toda.");
+    recado("Não consegui carregar o reconhecimento de objetos. Use o modo Ponto ou Ambiente.");
     return false;
   }
 }
@@ -221,7 +228,7 @@ async function medir([x, y], anterior = null) {
   const { width: W, height: H } = quadro;
   let dentro = new Uint8Array(W * H);
   let caixa = { x: 0, y: 0, w: W, h: H };
-  let nome = modo === "cena" ? "Cena toda" : "";
+  let nome = modo === "cena" ? "Foto inteira" : "";
   let aviso = "";
   try {
     if (modo === "cena") dentro.fill(1);
@@ -391,9 +398,9 @@ async function pintar(cor = captura.ideia) {
   parada.getContext("2d").putImageData(imagem, 0, 0);
 }
 
-function marcarLugar() {
-  const atual = $("ambiente").value.trim().toLowerCase();
-  for (const b of $("lugares").children)
+function marcarLugar(campo = "ambiente", botoes = "lugares") {
+  const atual = $(campo).value.trim().toLowerCase();
+  for (const b of $(botoes).children)
     b.setAttribute("aria-pressed", String(b.textContent.toLowerCase() === atual));
 }
 
@@ -407,6 +414,208 @@ async function enviar(evento) {
   if (!captura) return;
   const { imagem, ideia, tom } = captura;
   const texto = await guardar(lugar, $("nome").value, imagem, ideia, tom);
+  ultimoLugar = lugar;
+  if (ambiente) voltarParaLista();
+  else voltar();
+  recado(texto);
+}
+
+// Ambiente inteiro: a foto vira uma lista de coisas, cada uma com as suas cores.
+
+async function lerAmbiente() {
+  const minha = ++medidas;
+  const tarde = () => minha !== medidas;
+  captura = ambiente = null;
+  document.body.classList.add("medindo", "lendo");
+  $("painel").scrollTop = 0;
+  $("cena-titulo").textContent = "Lendo o ambiente";
+  $("cena-corpo").hidden = true;
+  $("comparar").hidden = $("somar").hidden = $("para-lista").hidden = true;
+  limparMarcas();
+  parada.getContext("2d").drawImage(quadro, 0, 0);
+  try {
+    if (!cenaPronta()) recado("Carregando o modelo de cena. Só demora na primeira vez.");
+    try {
+      await carregarCena();
+    } catch (erro) {
+      console.error(erro);
+      if (tarde()) return;
+      document.body.classList.remove("lendo");
+      await medir([quadro.width / 2, quadro.height / 2]);
+      return recado("Não consegui carregar o modelo de cena. Estas são as cores da foto inteira.");
+    }
+    if (tarde()) return;
+    recado("Separando o que há na foto.");
+    const lida = await lerCena(quadro);
+    const objetos = await objetosDaFoto();
+    if (tarde()) return;
+    const { width: W, height: H } = quadro;
+    const recortes = new Uint8Array(objetos.length * W * H);
+    objetos.forEach((o, i) => recortes.set(o.dentro, i * W * H));
+    const rgba = new Uint8Array(pincel.getImageData(0, 0, W, H).data.buffer);
+    if (!pythonPronto) recado("Foto lida. As cores aparecem assim que a medição carregar.");
+    const sobre = {
+      largura: W,
+      altura: H,
+      mapa: [lida.largura, lida.altura],
+      objetos: objetos.map(({ nome, marca }) => ({ nome, marca })),
+    };
+    const pedido = [rgba, lida.grupo, lida.certeza, recortes, JSON.stringify(sobre)];
+    const { regioes } = await pedir("cena", ...pedido);
+    const mapa = await pedir("cena_mapa");
+    if (tarde()) return;
+    ambiente = { regioes, mapa };
+    mostrarAmbiente();
+  } catch (erro) {
+    if (tarde()) return;
+    console.error(erro);
+    fecharMedida();
+    if (pythonFalhou) orientar();
+    else recado("Não consegui ler esta foto. Tente de novo.");
+  }
+}
+
+// Os objetos que o reconhecimento sabe nomear, já recortados. Se ele não carregar, a lista sai só
+// com o que o modelo de cena separou.
+async function objetosDaFoto() {
+  try {
+    await carregarVisao();
+  } catch (erro) {
+    console.error(erro);
+    return [];
+  }
+  const objetos = [];
+  for (const a of reconhecer(quadro)) {
+    if (!a.nome) continue;
+    const recorte = recortar(quadro, a.x + a.w / 2, a.y + a.h / 2, a);
+    if (recorte?.exato) objetos.push({ nome: a.nome, marca: [a.x, a.y, a.w, a.h], dentro: recorte.dentro });
+  }
+  return objetos;
+}
+
+function mostrarAmbiente() {
+  const { regioes, mapa } = ambiente;
+  ambiente.dentro = regioes.map((_, i) => Uint8Array.from(mapa, (v) => (v === i ? 1 : 0)));
+  $("cena-titulo").textContent = regioes.length ? "O que há aqui" : "Não separei nada";
+  $("cena-nota").textContent = regioes.length
+    ? "Desmarque o que não quiser guardar. Em Ver, dá para experimentar outra cor."
+    : "Não reconheci nada com segurança nesta foto. Volte e use o modo Objeto ou Ponto.";
+  $("cena").classList.toggle("vazia", !regioes.length);
+  $("coisas").innerHTML = regioes
+    .map((r, i) => {
+      const [x, y, w, h] = r.caixa;
+      r.imagem = miniatura({ x, y, w, h }, ambiente.dentro[i]);
+      const cores = r.tons
+        .map((t) => `<span><i class="bolinha" style="background:${t.hex}"></i>${t.nome}</span>`)
+        .join("");
+      return (
+        `<li><input type="checkbox" id="coisa-${i}" checked /><img src="${r.imagem}" alt="" />` +
+        `<label for="coisa-${i}"><b>${limpar(r.nome)}</b><span class="cores">${cores}</span></label>` +
+        `<button type="button" data-ver="${i}" aria-label="Ver ${limpar(r.nome)}">Ver</button></li>`
+      );
+    })
+    .join("");
+  $("cena-lugares").innerHTML = nomesDosAmbientes()
+    .map((a) => `<button type="button">${limpar(a)}</button>`)
+    .join("");
+  $("cena-ambiente").value = ultimoLugar;
+  marcarLugar("cena-ambiente", "cena-lugares");
+  contarMarcadas();
+  $("cena-corpo").hidden = false;
+  recado("");
+  desenharNomes();
+}
+
+function contarMarcadas() {
+  const quantas = $("coisas").querySelectorAll("input:checked").length;
+  $("cena-guardar").disabled = !quantas;
+  $("cena-guardar").textContent = quantas === 1 ? "Guardar 1 coisa" : `Guardar ${quantas} coisas`;
+}
+
+// Sobre a foto: uma linha onde uma coisa encosta na outra e o nome de cada uma.
+function desenharNomes() {
+  const [ctx] = preparar(marcas);
+  const { escala, dx, dy } = encaixe();
+  const { width: W, height: H } = quadro;
+  const { mapa, regioes } = ambiente;
+  const linhas = new ImageData(W, H);
+  const centro = regioes.map(() => [0, 0, 0]);
+  for (let i = 0; i < mapa.length; i++) {
+    const v = mapa[i];
+    const x = i % W;
+    if (v < regioes.length) {
+      centro[v][0] += x;
+      centro[v][1] += (i - x) / W;
+      centro[v][2]++;
+    }
+    const muda = (x + 1 < W && mapa[i + 1] !== v) || (i + W < mapa.length && mapa[i + W] !== v);
+    if (muda) linhas.data.set([255, 255, 255, 235], 4 * i);
+  }
+  const tela = document.createElement("canvas");
+  [tela.width, tela.height] = [W, H];
+  tela.getContext("2d").putImageData(linhas, 0, 0);
+  ctx.drawImage(tela, dx, dy, W * escala, H * escala);
+  ctx.font = '600 14px "Atkinson Hyperlegible Next", sans-serif';
+  ctx.textAlign = "center";
+  regioes.forEach((r, i) => {
+    const [somaX, somaY, n] = centro[i];
+    if (!n) return;
+    const [x, y] = [dx + (somaX / n) * escala, dy + (somaY / n) * escala];
+    const largura = ctx.measureText(r.nome).width + 18;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - largura / 2, y - 13, largura, 26, 13);
+    else ctx.rect(x - largura / 2, y - 13, largura, 26);
+    ctx.fill();
+    ctx.fillStyle = "#171717";
+    ctx.fillText(r.nome, x, y + 5);
+  });
+  ctx.textAlign = "start";
+}
+
+// Leva uma coisa da lista para o painel de medida, onde dá para experimentar outra cor.
+async function abrirRegiao(qual) {
+  const minha = ++medidas;
+  const regiao = ambiente.regioes[qual];
+  document.body.classList.remove("lendo");
+  $("painel").scrollTop = 0;
+  $("captura-titulo").textContent = "Medindo";
+  $("medida").hidden = true;
+  limparMarcas();
+  const medida = await pedir("cena_abrir", qual);
+  const sobre = await pedir("sobre_o_tom", medida.tom);
+  if (minha !== medidas) return;
+  const { nome, imagem } = regiao;
+  captura = { ...medida, ...sobre, ponto: false, nome, imagem, dentro: ambiente.dentro[qual], ideia: "" };
+  mostrarMedida();
+  $("para-lista").hidden = false;
+  if (ajusteLigado()) pintar();
+}
+
+function voltarParaLista() {
+  medidas++;
+  pintadas++;
+  captura = null;
+  parada.getContext("2d").drawImage(quadro, 0, 0);
+  document.body.classList.add("lendo");
+  $("comparar").hidden = $("para-lista").hidden = true;
+  $("painel").scrollTop = 0;
+  desenharNomes();
+}
+
+async function guardarAmbiente(evento) {
+  evento.preventDefault();
+  const lugar = $("cena-ambiente").value.trim();
+  if (!lugar) {
+    recado("Escolha um cômodo ou escreva o nome do lugar.");
+    return $("cena-ambiente").focus();
+  }
+  const itens = [...$("coisas").querySelectorAll("input:checked")].map((caixa) => {
+    const qual = Number(caixa.id.slice(6));
+    const { nome, imagem } = ambiente.regioes[qual];
+    return { qual, nome, imagem };
+  });
+  const texto = await guardarVarias(lugar, itens);
   ultimoLugar = lugar;
   voltar();
   recado(texto);
@@ -452,8 +661,11 @@ async function abrirCamera() {
   $("virar").hidden = aparelhos.filter((a) => a.kind === "videoinput").length < 2;
 }
 
-// Começa a baixar o reconhecimento já na abertura, sem atrapalhar se falhar.
-const adiantarVisao = () => modo === "objeto" && carregarVisao().catch(console.error);
+// Começa a baixar o que o modo escolhido vai usar já na abertura, sem atrapalhar se falhar.
+function adiantarVisao() {
+  if (modo !== "ponto") carregarVisao().catch(console.error);
+  if (modo === "cena") carregarCena().catch(console.error);
+}
 
 function semCamera(texto) {
   pararCamera();
@@ -479,7 +691,7 @@ async function abrirFoto({ target }) {
   soltarFolha();
   pararCamera();
   congelar();
-  if (modo === "cena") medir([quadro.width / 2, quadro.height / 2]);
+  if (modo === "cena") lerAmbiente();
   else if (modo === "objeto") procurar();
   else recado("Toque em qualquer ponto para pegar a cor dele.");
 }
@@ -603,8 +815,26 @@ $("lugares").addEventListener("click", ({ target }) => {
   $("ambiente").value = botao.textContent;
   marcarLugar();
 });
-$("ambiente").addEventListener("input", marcarLugar);
+$("ambiente").addEventListener("input", () => marcarLugar());
 $("captura").addEventListener("submit", enviar);
+
+$("coisas").addEventListener("click", ({ target }) => {
+  const { ver } = target.closest("button")?.dataset ?? {};
+  if (ver) abrirRegiao(Number(ver));
+});
+$("coisas").addEventListener("change", contarMarcadas);
+$("cena-lugares").addEventListener("click", ({ target }) => {
+  const botao = target.closest("button");
+  if (!botao) return;
+  $("cena-ambiente").value = botao.textContent;
+  marcarLugar("cena-ambiente", "cena-lugares");
+});
+$("cena-ambiente").addEventListener("input", () => marcarLugar("cena-ambiente", "cena-lugares"));
+$("cena").addEventListener("submit", guardarAmbiente);
+$("para-lista").addEventListener("click", () => {
+  voltarParaLista();
+  recado("");
+});
 
 const verCasa = (sim) => document.body.classList.toggle("em-casa", sim);
 for (const id of ["abrir-casa", "entrada-casa"]) $(id).addEventListener("click", () => verCasa(true));
@@ -613,7 +843,11 @@ $("fechar-casa").addEventListener("click", () => {
   if (estado === "ao-vivo") video.play().catch(console.error);
 });
 
-new ResizeObserver(() => (achados.length && !captura ? desenharMarcas() : limparMarcas())).observe(marcas);
+new ResizeObserver(() => {
+  if (ambiente && !captura) desenharNomes();
+  else if (achados.length && !captura) desenharMarcas();
+  else limparMarcas();
+}).observe(marcas);
 
 // Ao voltar de outro aplicativo, o celular pode ter pausado ou encerrado a câmera.
 document.addEventListener("visibilitychange", () => {

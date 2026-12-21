@@ -61,7 +61,7 @@ label:focus-within { outline: 3px solid var(--tinta); outline-offset: 3px; }
 .painel > * { padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
 .painel h2 { font-size: 1.75rem; }
 body:not(.medindo):not(.em-casa) .painel { display: none; }
-.medindo #casa, .em-casa #captura { display: none; }
+.medindo #casa, .em-casa .captura, .lendo #captura, body:not(.lendo) #cena { display: none; }
 .em-casa .palco { display: none; }
 .em-casa { grid-template-rows: minmax(0, 1fr); }
 .em-casa .painel { max-height: none; background: var(--fundo); }
@@ -102,6 +102,18 @@ body:not(.medindo):not(.em-casa) .painel { display: none; }
 .itens .cores { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.9rem; color: var(--tinta-2); }
 .bolinha { display: inline-block; width: 13px; height: 13px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
 .itens .ideia { font-size: 0.95rem; }
+
+/* A lista do ambiente: tudo o que a foto tem, para guardar de uma vez. */
+.nota { font-size: 0.95rem; color: var(--tinta-2); }
+.coisas { display: grid; }
+.coisas > li { display: grid; grid-template-columns: 28px 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linha); }
+.coisas input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var(--tinta); cursor: pointer; }
+.coisas img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; background: var(--cinza-medio); }
+.coisas label { display: grid; gap: 2px; cursor: pointer; }
+.coisas .cores { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.9rem; color: var(--tinta-2); }
+.coisas button { min-height: 44px; padding: 6px 10px; background: none; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; }
+.coisas li:has(input:not(:checked)) :is(img, label) { opacity: 0.45; }
+#cena.vazia :is(.coisas, label, .lugares, input, .forte) { display: none; }
 .itens button { min-height: 44px; padding: 6px 10px; background: none; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; }
 details { font-size: 0.95rem; }
 details p { margin-top: 8px; }
@@ -111,7 +123,7 @@ summary { padding: 8px 0; font-weight: 600; cursor: pointer; }
   body, .em-casa { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 460px; }
   .painel, .em-casa .painel { max-height: none; background: var(--papel); }
   body:not(.medindo):not(.em-casa) .painel, .em-casa .palco { display: block; }
-  body:not(.medindo) #captura { display: none; }
+  body:not(.medindo) .captura { display: none; }
   .painel > * { padding: 28px 28px 36px; }
   .entrada { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
   .entrada > div:last-child { padding: 40px clamp(28px, 4vw, 64px); }

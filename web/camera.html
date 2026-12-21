@@ -57,6 +57,7 @@
         <div class="sobre-foto">
           <button type="button" id="somar" aria-pressed="false" hidden>Incluir outra parte</button>
           <button type="button" class="comparar" id="comparar" hidden>Segure para ver antes</button>
+          <button type="button" id="para-lista" hidden>Voltar à lista</button>
         </div>
       </div>
 
@@ -64,7 +65,7 @@
         <div class="modos" id="modos" role="group" aria-label="O que o toque pega">
           <button type="button" data-modo="ponto" aria-pressed="false">Ponto</button>
           <button type="button" data-modo="objeto" aria-pressed="true">Objeto</button>
-          <button type="button" data-modo="cena" aria-pressed="false">Cena toda</button>
+          <button type="button" data-modo="cena" aria-pressed="false">Ambiente</button>
         </div>
         <div class="disparo">
           <label class="lateral">Galeria<input type="file" id="arquivo-2" accept="image/*" /></label>
@@ -93,6 +94,18 @@
         </div>
       </form>
 
+      <form class="captura" id="cena">
+        <h2 id="cena-titulo">Lendo o ambiente</h2>
+        <div id="cena-corpo" hidden>
+          <p class="nota" id="cena-nota"></p>
+          <ul class="coisas" id="coisas"></ul>
+          <label for="cena-ambiente">Onde fica</label>
+          <div class="lugares" id="cena-lugares"></div>
+          <input type="text" id="cena-ambiente" maxlength="30" autocomplete="off" placeholder="Ou escreva outro lugar" />
+          <button type="submit" class="forte" id="cena-guardar">Guardar</button>
+        </div>
+      </form>
+
       <section id="casa">
         <div class="casa-topo">
           <h2>Minha casa</h2>
@@ -103,6 +116,7 @@
         <details>
           <summary>Quanto dá para confiar nestas cores?</summary>
           <p>A câmera ajusta luz e tom sozinha. Testei o método em {{cenas}} cenas simuladas por tipo de luz: sob lâmpada quente, o erro típico foi de {{quente_sem}}, e caiu para {{quente_com}} depois de apontar para uma folha branca.</p>
+          <p>No modo Ambiente, quem separa a foto é um modelo treinado para o Matiz. Em {{fotos_cena}} fotos reais, ele deu o nome certo a {{cena_area}} da área. Portas e armários são o que ele mais erra: confira a lista antes de guardar.</p>
           <p>Por isso duas cores só aparecem como parecidas aqui abaixo de 5, e não de 2. Antes de comprar tinta, confira com uma amostra na mão.</p>
         </details>
       </section>

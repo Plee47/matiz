@@ -175,32 +175,24 @@ class Ponte:
 
     # Ambiente inteiro
 
-    def cena(
-        self,
-        rgba,
-        largura: int,
-        altura: int,
-        grupo,
-        certeza,
-        l2: int,
-        a2: int,
-        nomes: str,
-        recortes,
-    ) -> dict:
+    def cena(self, rgba, grupo, certeza, recortes, sobre: str) -> dict:
         """Lê a foto inteira: cada coisa que aparece nela, com o nome e as cores.
 
         `grupo` e `certeza` são os mapas do modelo de cena, no tamanho em que ele viu a foto.
-        `recortes` traz, um depois do outro, os objetos que o reconhecimento já recortou.
+        `recortes` traz, um depois do outro, os objetos que o reconhecimento recortou. `sobre` diz
+        o tamanho da foto e dos mapas, e o nome e a marca de cada objeto.
         """
-        imagem = self._foto(rgba, largura, altura)
+        sobre = json.loads(sobre)
+        imagem = self._foto(rgba, sobre["largura"], sobre["altura"])
         formato = imagem.shape[:2]
         grupos, certezas = (
-            ampliar(np.frombuffer(m, np.uint8).reshape(int(a2), int(l2)), *formato)
+            ampliar(np.frombuffer(m, np.uint8).reshape(sobre["mapa"][::-1]), *formato)
             for m in (grupo, certeza)
         )
-        nomes = json.loads(nomes)
-        dentro = np.frombuffer(recortes, np.uint8).reshape(len(nomes), *formato) > 0
-        lidas = ler_cena(imagem, grupos, certezas / 255, list(zip(nomes, dentro, strict=True)))
+        objetos = sobre["objetos"]
+        dentro = np.frombuffer(recortes, np.uint8).reshape(len(objetos), *formato) > 0
+        achados = [(o["nome"], d, o["marca"]) for o, d in zip(objetos, dentro, strict=True)]
+        lidas = ler_cena(imagem, grupos, certezas / 255, achados)
         self.regioes = [r for r in lidas if r.tons][:250]
         return {
             "regioes": [

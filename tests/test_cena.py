@@ -40,6 +40,17 @@ def test_objeto_reconhecido_fica_com_o_nome_dele():
     assert [r.nome for r in regioes] == ["Parede", "Piso", "Sofá"]
 
 
+def test_contorno_do_modelo_vale_mais_que_o_do_toque():
+    """O toque no meio do sofá pegou só uma almofada; o modelo de cena conhece o sofá inteiro."""
+    imagem, grupos, certeza = cena()
+    almofada = np.zeros(grupos.shape, bool)
+    almofada[20:24, 30:34] = True
+    regioes = ler(imagem, grupos, certeza, [("Sofá", almofada, (18, 13, 29, 19))])
+    sofa = next(r for r in regioes if r.nome == "Sofá")
+    assert sofa.caixa == (20, 15, 25, 15)
+    assert "Assento" not in [r.nome for r in regioes]
+
+
 def test_objeto_nao_suja_a_superficie():
     imagem, grupos, certeza = cena()
     quadro = np.zeros(grupos.shape, bool)

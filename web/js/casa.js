@@ -67,6 +67,16 @@ export async function guardar(ambiente, nome, imagem, ideia, tom) {
   return `${casa.nome} está em ${casa.ambiente}.${aviso}`;
 }
 
+// Várias coisas de uma vez, lidas da mesma foto.
+export async function guardarVarias(ambiente, itens) {
+  const casa = await pedir("cena_guardar", ambiente, JSON.stringify(itens));
+  const gravou = gravar(casa.json);
+  mostrar(casa);
+  const aviso = gravou ? "" : " Mas o navegador não deixou gravar: baixe o CSV antes de sair.";
+  const quantas = casa.quantas === 1 ? "1 coisa guardada" : `${casa.quantas} coisas guardadas`;
+  return `${quantas} em ${ambiente}.${aviso}`;
+}
+
 function baixarArquivo(conteudo, nome) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(conteudo);
