@@ -19,11 +19,20 @@ from matiz.relatorio import analisar, curvas
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "_site"
 CATALOGO = RAIZ / "dados" / "catalogo.csv"
+# Não entram na primeira visita: o modelo de cena só é baixado por quem lê um ambiente.
+DEPOIS = {"sw.js", "cena.onnx"}
 PINTURAS = {
     "chapada": "Cor chapada",
     "proporcao": "Proporção no RGB",
     "soma_no_lab": "Soma no CIELAB",
     "dicromatico": "Cor e brilho separados",
+}
+CENAS = {
+    "posicao": "Grupo mais comum em cada posição",
+    "camera": "Câmera de antes",
+    "so-o-fim": "Só o fim da rede treinado",
+    "leve": "Rede leve inteira",
+    "maior": "Rede maior inteira",
 }
 
 
@@ -114,6 +123,32 @@ def textos_da_pintura(avaliacao: dict) -> dict[str, str]:
     }
 
 
+def textos_da_cena(avaliacao: dict) -> dict[str, str]:
+    camera, modelos = avaliacao["camera"], avaliacao["modelos"]
+    nosso = modelos["leve"]
+    areas = {"camera": camera["area_com_nome"]} | {
+        m: v["area_com_nome"] for m, v in modelos.items()
+    }
+    cor = {m: v["superficies"]["cor"]["mediana"] for m, v in (("camera", camera), ("leve", nosso))}
+    if areas["leve"] <= max(areas["camera"], areas["posicao"]) or cor["leve"] >= cor["camera"]:
+        raise ValueError("a página diz que o modelo de cena ganha da câmera de antes, e agora não")
+    return {
+        "fotos_cena": inteiro(avaliacao["fotos"]["teste"]),
+        "fotos_treino": inteiro(avaliacao["fotos"]["treino"]),
+        "barras_cena": "".join(
+            f"<li{' class="meu-metodo"' if m == 'leve' else ''}>{CENAS[m]}"
+            f'<div style="--v:{100 * areas[m]:.1f}">{areas[m]:.0%}</div></li>'
+            for m in sorted(CENAS, key=areas.get)
+        ),
+        "cena_area": f"{areas['leve']:.0%}",
+        "camera_area": f"{areas['camera']:.0%}",
+        "cena_coincide": f"{nosso['superficies']['coincide']['mediana']:.0%}",
+        "toque_coincide": f"{camera['superficies']['coincide']['mediana']:.0%}",
+        "cena_cor": decimal(cor["leve"]),
+        "toque_cor": decimal(cor["camera"]),
+    }
+
+
 def preencher(pagina: Path, valores: dict[str, str]) -> None:
     """Uma chave sem valor quebra a montagem em vez de aparecer na página."""
     texto = pagina.read_text(encoding="utf-8")
@@ -130,8 +165,9 @@ def montar(saida: Path = SAIDA) -> list[str]:
 
     paleta, teste = textos_da_paleta(ler_avaliacao("paleta")), ler_avaliacao("teste")
     valores = textos(cores, resultado, dados.pop("formula_76")) | paleta | textos_do_teste(teste)
-    preencher(saida / "index.html", valores | textos_da_pintura(ler_avaliacao("pintura")))
-    preencher(saida / "camera.html", paleta)
+    cena = textos_da_cena(ler_avaliacao("cena"))
+    preencher(saida / "index.html", valores | textos_da_pintura(ler_avaliacao("pintura")) | cena)
+    preencher(saida / "camera.html", paleta | cena)
     dados["teste"] = {m: teste[m]["erro"] for m in ("adaptativo", "fixo")}
     (saida / "dados.json").write_text(
         json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
@@ -146,7 +182,7 @@ def montar(saida: Path = SAIDA) -> list[str]:
     (saida / "arquivos.json").write_text(json.dumps(arquivos, indent=1), encoding="utf-8")
     site = sorted(p.relative_to(saida).as_posix() for p in saida.rglob("*") if p.is_file())
     (saida / "guardar.json").write_text(
-        json.dumps([p for p in site if p != "sw.js"], indent=1), encoding="utf-8"
+        json.dumps([p for p in site if p not in DEPOIS], indent=1), encoding="utf-8"
     )
     return arquivos
 
