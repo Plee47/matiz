@@ -92,6 +92,7 @@ th { font-weight: 600; }
 .barras li { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; align-items: center; line-height: 1.25; }
 .barras div { display: flex; align-items: center; gap: 10px; }
 .barras div::before { content: ""; width: calc(var(--v) * 11%); height: 22px; border-radius: 0 4px 4px 0; background: #a9a9a9; }
+.barras.por-cento div::before { width: calc(var(--v) * 0.85%); }
 .barras .meu-metodo { font-weight: 700; }
 .barras .meu-metodo div::before { background: var(--serie-1); }
 .limites { background: var(--papel); }

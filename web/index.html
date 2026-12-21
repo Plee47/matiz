@@ -114,7 +114,7 @@
       <section class="largura provas" id="provas">
         <div class="cabeca">
           <h2>Cada método passou por uma prova</h2>
-          <p>Em todas, a resposta certa era conhecida, e o método escolhido teve que ganhar de um mais simples.</p>
+          <p>Em todas, a resposta certa era conhecida, e o método escolhido teve que ganhar de um mais simples. A do modelo de cena usa fotos reais; as outras são simuladas.</p>
         </div>
         <div class="dupla">
           <figure>
@@ -127,6 +127,12 @@
             <p class="leve">Diferença entre a foto repintada e a foto do objeto pintado de verdade, em objetos claros. Duas fotos iguais já diferem {{ruido}}, só pelo ruído.</p>
             <ul class="barras">{{barras_pintura}}</ul>
             <p class="leve">Em objetos escuros a vantagem continua: {{escuro_nosso}}, contra {{escuro_segundo}} do segundo melhor.</p>
+          </figure>
+          <figure>
+            <h3>O modelo de cena, em {{fotos_cena}} fotos reais</h3>
+            <p class="leve">Quanto da área de uma foto recebe o nome certo. As fotos foram marcadas à mão, pixel a pixel, e nenhuma delas entrou no treino.</p>
+            <ul class="barras por-cento">{{barras_cena}}</ul>
+            <p class="leve">Numa parede, num piso ou num prédio, o recorte do modelo coincide em {{cena_coincide}} com o marcado à mão; o do toque, em {{toque_coincide}}. O erro de cor cai de {{toque_cor}} para {{cena_cor}}.</p>
           </figure>
           <div>
             <h3>A fórmula</h3>
@@ -148,7 +154,7 @@
             <li><h3>A norma não dá o limite</h3><p>Ela define a conta. O 2 é uma convenção, e o número certo depende de quem olha, da luz e do material.</p></li>
             <li><h3>Tela não é amostra</h3><p>O seu resultado vale para o seu olho, nesta tela. Outra tela daria outro número.</p></li>
             <li><h3>Câmera não é instrumento</h3><p>Ela ajusta luz e tom sozinha. Antes de comprar tinta, confira com uma amostra na mão.</p></li>
-            <li><h3>As provas são simuladas</h3><p>Medem o método, não um celular específico. Para decidir sobre um material, use um espectrofotômetro.</p></li>
+            <li><h3>Quase todas as provas são simuladas</h3><p>Medem o método, não um celular específico. Só o modelo de cena foi medido em fotos reais, e nelas a cor certa é a da própria foto, não a de um instrumento.</p></li>
           </ul>
         </div>
       </section>
